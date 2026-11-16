@@ -1,126 +1,100 @@
-# ECSE 373 Project Execution Plan: Autonomous Ball-Catching Robot in CoppeliaSim
+# ECSE 373 Project Plan: Predictive 3D Ball-Catching Manipulator (Franka Emika Panda)
 
-## 1. Project Overview & Technical Architecture
-
-This project integrates core **ECSE 373** concepts (**Robot Vision**, **Alpha-Beta Filtering**, and **Inverse Kinematics**) with two advanced extensions (**3D Stereo Ray Triangulation** and **Velocity-Aligned Catching**) to intercept randomly launched projectiles in real time.
-
-### System Data Flow
-```text
-[Stereo Vision Sensors (Left & Right)]
-       |
-       v  (2D HSV Color Centroids: u_L, v_L, u_R, v_R)
-[3D Stereo Ray Triangulation]
-       |
-       v  (Noisy 3D World Coordinates: x, y, z)
-[Gravity-Compensated Alpha-Beta Filter]
-       |
-       v  (Smoothed State: x, y, z, vx, vy, vz)
-[Ballistic Landing & Impact Solver]
-       |
-       v  (Target Catch Pose + Incoming Velocity Vector)
-[UR5 Inverse Kinematics & Velocity-Aligned Catcher]
-```
-
-### Rubric Alignment Strategy (ECSE 373)
-* **Integration of Topics (5/5):** Connects Robot Vision, Alpha-Beta state estimation, and 6-DOF Inverse Kinematics in a closed real-time loop.
-* **Technical Complexity (5/5):** Extends course material with 3D stereo epipolar ray intersection and velocity-vector cup orientation alignment.
-* **Quantitative Benchmarking (5/5):** Compares a **Nominal Baseline** (unfiltered/reactive tracking) against the **Full Predictive System** across 50 randomized throws using **Catch Success Rate (%)** and **Landing Prediction RMSE (cm)**.
-* **Live Demo & Polish (15/15):** Features real-time trajectory plotting and live parameter variables (`alpha`, `beta`, launch speed, synthetic camera noise) to demonstrate capabilities and failure modes.
+**Target Deliverables:**
+1. Working CoppeliaSim + Python (ZeroMQ Remote API) real-time simulation using a **7-DOF Franka Emika Panda**
+2. GitHub Repository (`README.md` formatted to ECSE 373 Project Page Guidelines)
+3. 10-Minute Presentation + 5-Minute Live Interactive Demo
 
 ---
 
-## 2. Team Roles & Responsibilities
+## 1. System Architecture & Course Integration
 
-Each team member owns one technical module, one quantitative experiment for the GitHub report, and a ~2.5-minute segment of the 10-minute presentation.
+To earn **5/5 on Integration of Topics & Technical Complexity**, this architecture connects three core **ECSE 373** concepts with two external robotics upgrades (stereo ray-intersection and velocity-aligned catching on a 7-DOF redundant manipulator):
 
-### Member 1: Simulation Environment, IK Rigging & Automated Testbench
+```text
+[CoppeliaSim Scene: 2x Vision Sensors + Franka Panda]
+          |
+          v  (Raw RGB Frames via ZeroMQ API)
+[1. Robot Vision: HSV Segmentation + Stereo 3D Ray Triangulation]
+          |
+          v  (Noisy 3D World Coordinates: x, y, z)
+[2. State Estimation: Gravity-Compensated Alpha-Beta Filter]
+          |
+          v  (Filtered Position, Velocity, Landing Spot & Arrival Time)
+[3. Motion Control: 7-DOF Damped Least Squares IK + Cup Tilt Alignment]
+          |
+          v  (Target Pose Commands)
+[Franka Emika Panda Catches Ball + Live Python Trajectory Plot]
+```
+
+### Why This Hits Every Rubric Dimension
+* **Integration of Topics (5/5):** Combines **Robot Vision**, **Alpha-Beta Filtering**, and **Inverse Kinematics** in a closed real-time loop.
+* **Technical Complexity (5/5):** Goes beyond standard lecture material by implementing **3D stereo epipolar ray-intersection**, **incoming-velocity cup orientation alignment**, and **7-DOF redundancy resolution via Damped Least Squares (DLS)**.
+* **Quantitative Metrics (5/5):** Benchmarks a **Nominal Baseline** (no velocity filtering / reactive tracking) against the **Full Predictive System** across multiple quantitative metrics over 50 randomized launches.
+
+---
+
+## 2. Team Roles & Responsibilities (4-Person Split)
+
+Every member owns a standalone module, a specific section of the GitHub `README.md`, and a ~2.5-minute speaking slot during the 10-minute presentation.
+
+### Member 1: Simulation Environment, Franka IK Rigging & Launcher
 * **Technical Implementation:**
-  * Build the CoppeliaSim scene with a **UR5** manipulator, a custom funnel/cup end-effector, and two calibrated `Vision_sensor` objects (`Left` and `Right`).
-  * Configure CoppeliaSim's `simIK` module (`IK_tip` attached to the cup opening, `IK_target` dummy in world space) and set simulation time step to `dt = 10 ms`.
-  * Write the randomized ball launcher script in CoppeliaSim (resetting ball position and applying randomized launch velocities within reachable bounds).
+  * Build the CoppeliaSim scene (`franka_catcher.ttt`) with a **7-DOF Franka Emika Panda** arm, custom catcher basket attached to `Franka_connection` (with `FrankaGripper` removed or bypassed), and two fixed perspective `Vision Sensors`.
+  * Configure CoppeliaSim's `simIK` module using the **Damped Least Squares (DLS)** solver to handle the Franka's 7-DOF kinematic redundancy, and tune `Franka_joint1` through `Franka_joint7` velocity/acceleration limits for rapid interception.
+  * Write the randomized ball launcher script (spawning spheres with randomized initial velocity vectors aimed toward the Franka workspace).
 * **Report & Demo Deliverables:**
-  * Document the scene geometry, camera extrinsics, and workspace reachability limits in `README.md`.
-  * Run the automated 50-throw testbench to record overall **Catch Success Rate (%)**.
+  * Document physical setup, Franka 7-DOF workspace envelope (`0.855 m` max reach), and system block diagram in `README.md`.
+  * Run the automated 50-throw test batch to record **Catch Success Rate (%)**.
 
 ### Member 2: Stereo Robot Vision & 3D Localization
 * **Technical Implementation:**
-  * Implement OpenCV HSV color thresholding and image moments to extract `(u, v)` centroids from both vision sensors.
-  * Implement 3D ray-intersection triangulation using camera field-of-view (FoV) intrinsics and CoppeliaSim transformation matrices.
+  * Implement OpenCV HSV color thresholding to extract the ball's 2D pixel centroids `(u_L, v_L)` and `(u_R, v_R)` from both cameras.
+  * Implement pinhole camera ray projection and 3D skew-line closest-point triangulation using each camera's `sim.getObjectMatrix` transformation.
 * **Report & Demo Deliverables:**
-  * Generate a **3D Vision Localization Error plot** comparing stereo-triangulated `(x, y, z)` coordinates against CoppeliaSim ground-truth coordinates (`sim.getObjectPosition`).
-  * Explain pinhole projection and stereo ray triangulation during the presentation.
+  * Generate a plot comparing **Vision-Estimated 3D Position vs. CoppeliaSim Ground Truth** and compute **3D Localization RMSE (cm)**.
+  * Present the computer vision pipeline and camera calibration geometry during the presentation.
 
-### Member 3: Gravity-Compensated Alpha-Beta Filter & Landing Predictor
+### Member 3: Alpha-Beta Filter & Trajectory Predictor
 * **Technical Implementation:**
-  * Implement the `BallAlphaBetaPredictor` class to filter noisy 3D vision points and estimate instantaneous velocity `(vx, vy, vz)`.
-  * Solve projectile motion equations (`z(t) = z_catch`) to output the predicted landing coordinate `(x_catch, y_catch, z_catch)` and arrival time.
+  * Implement the `BallAlphaBetaPredictor` class in Python (gravity-compensated Alpha-Beta state estimator).
+  * Solve the ballistic quadratic intersection equation at `z = CATCH_Z` to output predicted landing coordinates `(x_catch, y_catch, z_catch)`, impact velocity vector `v_impact`, and time-to-impact `t_to_catch`.
 * **Report & Demo Deliverables:**
-  * Build a **real-time Matplotlib plot** displaying raw noisy vision points vs. smoothed Alpha-Beta trajectory predictions during the live demo.
-  * Lead the live parameter-tweaking demo by adjusting `alpha` and `beta` gains in real time.
+  * Build a **real-time Matplotlib plot** displaying raw noisy vision points vs. smoothed Alpha-Beta predictions converging onto the landing spot.
+  * Lead the **live parameter tweaking** portion of the 5-minute demo by adjusting `alpha` and `beta` gains in real time.
 
 ### Member 4: Catching Strategy, Benchmarking & Failure Mode Analysis
 * **Technical Implementation:**
-  * Implement end-effector orientation alignment so the catcher cup tilts perpendicular to the incoming velocity vector `v_impact` at `t_catch`.
-  * Add workspace safety bounds (preventing the robot from chasing out-of-reach throws) and build the **Nominal Baseline** controller (catching without Alpha-Beta velocity prediction) for benchmarking.
+  * Implement end-effector orientation alignment (tilting the catcher basket normal into `-v_impact` so the ball enters cleanly without rim bounce) and workspace radius safety checks (`r < 0.75 m` from Franka base).
+  * Build the **Nominal Baseline** mode (disabling predictive filtering / tracking raw position) for side-by-side comparison.
 * **Report & Demo Deliverables:**
-  * Compile the **Nominal vs. Tuned System Benchmark Table** in `README.md`.
-  * Trigger and explain **failure modes** during the live demo (e.g., excessive launch velocities exceeding UR5 joint speed limits, or throws outside the reachable workspace).
+  * Compile the **Benchmark Comparison Table** (`Nominal` vs. `Predictive System`) for the GitHub `README.md`.
+  * Demonstrate and explain **system failure modes** live (e.g., high-velocity throws exceeding Franka joint speed limits or launches outside the `0.75 m` safe catching envelope).
 
 ---
 
-## 3. Two-Week Project Timeline & Milestones
+## 3. Two-Week Project Timeline & Integration Checkpoints
 
-### Phase 1: Foundation & Parallel Module Development (Days 1-4)
-* **Goal:** Every member builds and tests their component independently using simulated or ground-truth inputs.
-* **Day 1:**
-  * **All:** Initialize GitHub repository with folder structure (`/src`, `/scenes`, `/results`, `README.md`) and install dependencies (`coppeliasim-zmqremoteapi-client`, `numpy`, `opencv-python`, `matplotlib`).
-  * **Member 1:** Place UR5, catcher cup, two cameras, and ball in CoppeliaSim; verify `simIK` moves the cup when dragging `IK_target`.
-* **Day 2:**
-  * **Member 1:** Finish randomized ball launcher script (`dt = 10 ms`) and share exact camera positions/FoV with Member 2.
-  * **Member 2:** Write HSV thresholding script and verify 2D `(u, v)` detection on static camera frames.
-* **Day 3:**
-  * **Member 3:** Implement `BallAlphaBetaPredictor` and test it offline on synthetic noisy parabolic trajectories.
-  * **Member 4:** Implement workspace radius checks and cup orientation math (`v_impact` alignment).
-* **Day 4 (Checkpoint 1 - Integration Sync):**
-  * **Member 2:** Complete 3D stereo ray triangulation and verify `< 2 cm` error against CoppeliaSim ground truth.
-  * **Member 3 & 4:** Test predictor + IK catcher inside CoppeliaSim using ground-truth ball positions (`sim.getObjectPosition`) to verify physical catches work before adding camera noise.
-
-### Phase 2: Full System Integration & Tuning (Days 5-8)
-* **Goal:** Connect stereo vision to the Alpha-Beta predictor and IK controller in a single real-time loop.
-* **Day 5:**
-  * **All:** Connect Member 2's 3D stereo output into Member 3's Alpha-Beta filter and Member 4's IK target controller.
-* **Day 6:**
-  * **Member 3 & 4:** Tune `alpha` and `beta` gains to balance noise smoothing vs. prediction lag; tune cup tilt angles to prevent rim bounce-outs.
-* **Day 7:**
-  * **Member 1 & 4:** Build the **Nominal Baseline** mode (toggleable flag in code) and add workspace/velocity failure-mode triggers for the live demo.
-* **Day 8 (Checkpoint 2 - Feature Freeze):**
-  * **All:** Lock core code. Verify that running `python catch_controller.py` runs continuously across multiple consecutive random launches without crashing.
-
-### Phase 3: Benchmarking, GitHub Report & Presentation Prep (Days 9-14)
-* **Goal:** Gather quantitative rubric metrics, build the GitHub page, and rehearse the 10-minute presentation + 5-minute live demo.
-* **Day 9:**
-  * **Member 1 & 4:** Run 50 automated throws for the **Nominal Baseline** and 50 throws for the **Tuned Predictive System**; log catch rates and RMSE values.
-* **Day 10:**
-  * **Member 2 & 3:** Generate high-resolution plots (3D localization error, raw vs. filtered trajectory convergence) and record screen-capture GIFs/videos of successful catches and failure modes.
-* **Day 11:**
-  * **All:** Populate the GitHub `README.md` with all 6 required sections (`Title`, `Team Members and Roles`, `Introduction`, `Approach`, `Results`, `Conclusion`), embedded GIFs, and benchmark tables.
-* **Day 12:**
-  * **All:** Build the 10-minute slide deck (approx. 2-3 slides per member) focusing on technical breakdown, results, and robotics takeaways.
-* **Day 13 (Checkpoint 3 - Dress Rehearsal):**
-  * **All:** Practice the full 10-minute presentation + 5-minute live demo end-to-end, testing live parameter tweaks (`alpha`, `beta`, launch speed) to ensure nothing breaks on stage.
-* **Day 14:**
-  * **All:** Final repository cleanup, verify `requirements.txt` and setup instructions on a clean machine, and submit GitHub link to Canvas.
+| Days | Milestone | Deliverables & Verification |
+| :--- | :--- | :--- |
+| **Days 1-3** | **Scene & Skeleton Setup** | **Member 1** finishes CoppeliaSim scene (`dt = 10ms`), Franka Panda + catcher basket, DLS `simIK` dummy setup, and ball launcher. **All members** verify Python ZeroMQ connection on their laptops. |
+| **Days 4-6** | **Parallel Module Build** | **Member 2** tests 3D stereo triangulation accuracy against ground truth. **Member 3** tests `BallAlphaBetaPredictor` on simulated parabolic data. **Member 4** tests Franka cup orientation math. |
+| **Day 7** | **Integration Checkpoint 1** | Merge Stereo Vision (Member 2) + Alpha-Beta Predictor (Member 3). Verify predicted `(x, y, z)` landing spot converges within `< 3 cm` before the ball hits the floor. |
+| **Days 8-9** | **Full Closed-Loop Catching** | Connect Predictor output to Franka `IK_target` dummy (Member 1 & 4). Tune joint velocity limits (`150-180 deg/s`), DLS damping factor, and cup tilt angle. |
+| **Day 10** | **Integration Checkpoint 2** | Full end-to-end automated catching working reliably on randomized throws. Record screen-capture videos/GIFs for the GitHub page. |
+| **Days 11-12** | **Data Collection & Plots** | Run 50 throws on **Nominal Baseline** and 50 throws on **Full Predictive System**. Generate localization error plots, trajectory convergence plots, and benchmark table. |
+| **Days 13-14** | **GitHub Page & Demo Prep** | Complete all 6 required `README.md` sections, verify clean repo installation instructions, build 10-minute slide deck, and rehearse live parameter tweaks + failure demos. |
 
 ---
 
-## 4. Core Python Implementation (`BallAlphaBetaPredictor`)
+## 4. Core Algorithm: Gravity-Compensated Alpha-Beta Predictor
+
+Drop this class into `predictor.py` (owned by **Member 3**). It filters camera quantization noise and outputs both the predicted landing coordinates and the incoming velocity vector needed to orient the Franka's wrist:
 
 ```python
 import numpy as np
 
 class BallAlphaBetaPredictor:
-    """Gravity-compensated Alpha-Beta filter and ballistic landing predictor."""
-
     def __init__(self, alpha=0.65, beta=0.25, gravity=9.81, catch_z=0.5):
         self.alpha = alpha
         self.beta = beta
@@ -138,6 +112,7 @@ class BallAlphaBetaPredictor:
     def update(self, t, measured_pos):
         measured_pos = np.array(measured_pos, dtype=float)
 
+        # Initialize state on first frame of a new throw
         if self.pos is None:
             self.pos = measured_pos
             self.vel = np.zeros(3)
@@ -148,14 +123,14 @@ class BallAlphaBetaPredictor:
         if dt <= 1e-4:
             return None
 
-        # 1. Predict state forward using projectile kinematics
+        # 1. PREDICT step (kinematic model with gravity along -Z)
         pred_pos = self.pos + self.vel * dt + np.array([0.0, 0.0, -0.5 * self.g * (dt ** 2)])
         pred_vel = self.vel + np.array([0.0, 0.0, -self.g * dt])
 
-        # 2. Compute measurement residual
+        # 2. RESIDUAL (measurement innovation)
         residual = measured_pos - pred_pos
 
-        # 3. Update state with Alpha-Beta gains
+        # 3. UPDATE step (Alpha-Beta gain correction)
         self.pos = pred_pos + self.alpha * residual
         self.vel = pred_vel + (self.beta / dt) * residual
         self.last_t = t
@@ -163,19 +138,23 @@ class BallAlphaBetaPredictor:
         return self.predict_interception()
 
     def predict_interception(self):
-        """Returns (target_xyz, impact_velocity_vector, time_to_catch) at z = catch_z."""
+        """Solves for where and when the ball crosses self.catch_z on its downward arc."""
         z0, vz0 = self.pos[2], self.vel[2]
 
+        # Solve: -0.5*g*t^2 + vz0*t + (z0 - catch_z) = 0
         discriminant = (vz0 ** 2) - 2.0 * self.g * (z0 - self.catch_z)
         if discriminant < 0:
             return None
 
+        # Pick downward-trajectory root
         t_to_catch = (vz0 + np.sqrt(discriminant)) / self.g
         if t_to_catch <= 0:
             return None
 
         x_catch = self.pos[0] + self.vel[0] * t_to_catch
         y_catch = self.pos[1] + self.vel[1] * t_to_catch
+
+        # Incoming velocity vector at impact (used to tilt the Franka catcher cup)
         v_impact = np.array([self.vel[0], self.vel[1], vz0 - self.g * t_to_catch])
 
         return [float(x_catch), float(y_catch), float(self.catch_z)], v_impact, t_to_catch
@@ -183,11 +162,39 @@ class BallAlphaBetaPredictor:
 
 ---
 
-## 5. Benchmark Table Template (For GitHub `README.md`)
+## 5. Franka Emika Panda Scene Checklist (For Member 1)
 
-| Performance Metric | Nominal Baseline (Unfiltered / Reactive) | Predictive System (Stereo Vision + Alpha-Beta + Cup Tilt) | Improvement |
-| :--- | :---: | :---: | :---: |
-| **Catch Success Rate (50 Throws)** | `XX%` | `XX%` | `+XX%` |
-| **Landing Prediction RMSE** | `XX.X cm` | `X.X cm` | `-XX.X cm` |
-| **3D Stereo Localization Error** | `X.X cm` | `X.X cm` | Baseline Sensor Accuracy |
-| **Mean Reaction Lead Time** | `0.00 s` | `0.XX s` | `+0.XX s` |
+* **Model Selection:** Load `Robots -> non-mobile -> FrankaEmikaPanda` from the CoppeliaSim Model Browser.
+* **End-Effector & Basket:** Remove `FrankaGripper` (or mount directly to `Franka_connection`) and attach a lightweight hollow basket/cup shape. Set the basket to **Respondable** and **Static/Non-dynamic** (parented to `Franka_connection`).
+* **7-DOF IK Configuration:** Place `IK_tip` at the open center of the basket and `IK_target` in the world root. Set the `simIK` solver method to **Damped Least Squares (DLS)** with a damping factor around `0.05-0.1` to resolve the 7th redundant joint smoothly.
+* **Joint Speed Limits:** Increase `Franka_joint1` through `Franka_joint7` upper velocity limits to `150-180 deg/s` so the arm reaches targets well before `t_to_catch` expires.
+* **Workspace Guardrail:** Reject any predicted `(x_catch, y_catch)` further than `0.75 m` radially from the Franka base (within its `0.855 m` physical reach limit) to prevent joint-limit lockup.
+
+---
+
+## 6. Quantitative Benchmark Template (For GitHub `README.md`)
+
+To achieve **5/5 on "Measures performance quantifiably,"** populate this table in your repository's `Results` section using 50 automated throws per configuration:
+
+| Performance Metric | Nominal Baseline (Raw Vision / No Filter) | Full Predictive System (Stereo + Alpha-Beta + 7-DOF Tilted Catch) |
+| :--- | :---: | :---: |
+| **Catch Success Rate (%)** | *TBD (e.g., 34%)* | *TBD (e.g., 88%)* |
+| **Landing Prediction RMSE (cm)** | *TBD (e.g., 15.1 cm)* | *TBD (e.g., 2.4 cm)* |
+| **3D Stereo Localization Error (cm)** | *TBD (e.g., 1.8 cm)* | *TBD (e.g., 1.8 cm)* |
+| **Mean Interception Margin Time (ms)** | *TBD (e.g., 45 ms)* | *TBD (e.g., 210 ms)* |
+
+---
+
+## 7. GitHub `README.md` & Live Demo Checklist
+
+* **Required `README.md` Structure:**
+  1. `# Project Title`
+  2. `## Team Members and Roles`
+  3. `## Introduction` (Motivation, ECSE 373 concepts + 7-DOF Franka rationale, final deliverable)
+  4. `## Approach` (System flow chart, Stereo Vision, Alpha-Beta Filter, 7-DOF DLS IK, experimental metrics)
+  5. `## Results` (Embedded GIFs/YouTube demo video, error plots, benchmark table, qualitative analysis)
+  6. `## Conclusion` (Summary, limitations, future improvements like spin/drag modeling)
+* **5-Minute Live Demo Talking Points:**
+  * **Live Parameter Tweaks:** Change `alpha` and `beta` live to demonstrate noise smoothing vs. filter lag, and adjust ball launch velocity.
+  * **Real-Time Plot:** Display the live Matplotlib trajectory prediction plot side-by-side with CoppeliaSim.
+  * **Failure Modes:** Demonstrate throws beyond the Franka's `0.75 m` safe reach envelope and ultra-fast throws that exceed joint velocity limits.

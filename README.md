@@ -1,189 +1,193 @@
-# Robotics-Project
-Final Project for ECSE373 with Krish, Hoang, and Reid
-# CoppeliaSim Ball-Catching Robot Project Guide
+# ECSE 373 Project Execution Plan: Autonomous Ball-Catching Robot in CoppeliaSim
 
-This document outlines the system architecture, team role breakdown, starter Python code, and scene setup checklist for building a vision-guided ball-catching robot in CoppeliaSim.
+## 1. Project Overview & Technical Architecture
 
----
+This project integrates core **ECSE 373** concepts (**Robot Vision**, **Alpha-Beta Filtering**, and **Inverse Kinematics**) with two advanced extensions (**3D Stereo Ray Triangulation** and **Velocity-Aligned Catching**) to intercept randomly launched projectiles in real time.
 
-## 1. Team Role Breakdown
-
-Divide the project into **4 independent modules** so every team member has a clear, self-contained task that integrates cleanly at the end:
-
-* **Person 1: Scene Builder & Launcher (CoppeliaSim Setup)**
-  * **Job:** Build the scene with a **UR5** robot arm, attach a cup or funnel to the wrist, place two `Vision Sensors` overlooking the workspace, and write a small script that spawns and launches a bright green sphere toward the robot with random velocities.
-* **Person 2: Stereo Vision Tracker (OpenCV)**
-  * **Job:** Read images from the two cameras, locate the green ball's `(u, v)` pixel center in both views, and triangulate those two 2D points into one 3D `(x, y, z)` coordinate.
-* **Person 3: Trajectory Predictor (NumPy / Physics)**
-  * **Job:** Collect a sliding window of recent `(time, x, y, z)` points, fit a parabolic trajectory, and calculate the exact `(x, y, z)` coordinates where the ball will cross `z = 0.5m` (the catching height).
-* **Person 4: Robot IK & Catching Controller**
-  * **Job:** Take the predicted `(x, y, z)` target from Person 3 and command the UR5's Inverse Kinematics (IK) target dummy to reach that position before the ball arrives.
-
----
-
-## 2. Starter Code: Complete Python Controller (`catch_controller.py`)
-
-Use Python with CoppeliaSim's **ZeroMQ Remote API** so your team can collaborate using standard tools (OpenCV, NumPy, and Git).
-
-### Prerequisites
-Install the required Python libraries:
-```bash
-pip install coppeliasim-zmqremoteapi-client numpy opencv-python
+### System Data Flow
+```text
+[Stereo Vision Sensors (Left & Right)]
+       |
+       v  (2D HSV Color Centroids: u_L, v_L, u_R, v_R)
+[3D Stereo Ray Triangulation]
+       |
+       v  (Noisy 3D World Coordinates: x, y, z)
+[Gravity-Compensated Alpha-Beta Filter]
+       |
+       v  (Smoothed State: x, y, z, vx, vy, vz)
+[Ballistic Landing & Impact Solver]
+       |
+       v  (Target Catch Pose + Incoming Velocity Vector)
+[UR5 Inverse Kinematics & Velocity-Aligned Catcher]
 ```
 
-### Controller Script (`catch_controller.py`)
+### Rubric Alignment Strategy (ECSE 373)
+* **Integration of Topics (5/5):** Connects Robot Vision, Alpha-Beta state estimation, and 6-DOF Inverse Kinematics in a closed real-time loop.
+* **Technical Complexity (5/5):** Extends course material with 3D stereo epipolar ray intersection and velocity-vector cup orientation alignment.
+* **Quantitative Benchmarking (5/5):** Compares a **Nominal Baseline** (unfiltered/reactive tracking) against the **Full Predictive System** across 50 randomized throws using **Catch Success Rate (%)** and **Landing Prediction RMSE (cm)**.
+* **Live Demo & Polish (15/15):** Features real-time trajectory plotting and live parameter variables (`alpha`, `beta`, launch speed, synthetic camera noise) to demonstrate capabilities and failure modes.
+
+---
+
+## 2. Team Roles & Responsibilities
+
+Each team member owns one technical module, one quantitative experiment for the GitHub report, and a ~2.5-minute segment of the 10-minute presentation.
+
+### Member 1: Simulation Environment, IK Rigging & Automated Testbench
+* **Technical Implementation:**
+  * Build the CoppeliaSim scene with a **UR5** manipulator, a custom funnel/cup end-effector, and two calibrated `Vision_sensor` objects (`Left` and `Right`).
+  * Configure CoppeliaSim's `simIK` module (`IK_tip` attached to the cup opening, `IK_target` dummy in world space) and set simulation time step to `dt = 10 ms`.
+  * Write the randomized ball launcher script in CoppeliaSim (resetting ball position and applying randomized launch velocities within reachable bounds).
+* **Report & Demo Deliverables:**
+  * Document the scene geometry, camera extrinsics, and workspace reachability limits in `README.md`.
+  * Run the automated 50-throw testbench to record overall **Catch Success Rate (%)**.
+
+### Member 2: Stereo Robot Vision & 3D Localization
+* **Technical Implementation:**
+  * Implement OpenCV HSV color thresholding and image moments to extract `(u, v)` centroids from both vision sensors.
+  * Implement 3D ray-intersection triangulation using camera field-of-view (FoV) intrinsics and CoppeliaSim transformation matrices.
+* **Report & Demo Deliverables:**
+  * Generate a **3D Vision Localization Error plot** comparing stereo-triangulated `(x, y, z)` coordinates against CoppeliaSim ground-truth coordinates (`sim.getObjectPosition`).
+  * Explain pinhole projection and stereo ray triangulation during the presentation.
+
+### Member 3: Gravity-Compensated Alpha-Beta Filter & Landing Predictor
+* **Technical Implementation:**
+  * Implement the `BallAlphaBetaPredictor` class to filter noisy 3D vision points and estimate instantaneous velocity `(vx, vy, vz)`.
+  * Solve projectile motion equations (`z(t) = z_catch`) to output the predicted landing coordinate `(x_catch, y_catch, z_catch)` and arrival time.
+* **Report & Demo Deliverables:**
+  * Build a **real-time Matplotlib plot** displaying raw noisy vision points vs. smoothed Alpha-Beta trajectory predictions during the live demo.
+  * Lead the live parameter-tweaking demo by adjusting `alpha` and `beta` gains in real time.
+
+### Member 4: Catching Strategy, Benchmarking & Failure Mode Analysis
+* **Technical Implementation:**
+  * Implement end-effector orientation alignment so the catcher cup tilts perpendicular to the incoming velocity vector `v_impact` at `t_catch`.
+  * Add workspace safety bounds (preventing the robot from chasing out-of-reach throws) and build the **Nominal Baseline** controller (catching without Alpha-Beta velocity prediction) for benchmarking.
+* **Report & Demo Deliverables:**
+  * Compile the **Nominal vs. Tuned System Benchmark Table** in `README.md`.
+  * Trigger and explain **failure modes** during the live demo (e.g., excessive launch velocities exceeding UR5 joint speed limits, or throws outside the reachable workspace).
+
+---
+
+## 3. Two-Week Project Timeline & Milestones
+
+### Phase 1: Foundation & Parallel Module Development (Days 1-4)
+* **Goal:** Every member builds and tests their component independently using simulated or ground-truth inputs.
+* **Day 1:**
+  * **All:** Initialize GitHub repository with folder structure (`/src`, `/scenes`, `/results`, `README.md`) and install dependencies (`coppeliasim-zmqremoteapi-client`, `numpy`, `opencv-python`, `matplotlib`).
+  * **Member 1:** Place UR5, catcher cup, two cameras, and ball in CoppeliaSim; verify `simIK` moves the cup when dragging `IK_target`.
+* **Day 2:**
+  * **Member 1:** Finish randomized ball launcher script (`dt = 10 ms`) and share exact camera positions/FoV with Member 2.
+  * **Member 2:** Write HSV thresholding script and verify 2D `(u, v)` detection on static camera frames.
+* **Day 3:**
+  * **Member 3:** Implement `BallAlphaBetaPredictor` and test it offline on synthetic noisy parabolic trajectories.
+  * **Member 4:** Implement workspace radius checks and cup orientation math (`v_impact` alignment).
+* **Day 4 (Checkpoint 1 - Integration Sync):**
+  * **Member 2:** Complete 3D stereo ray triangulation and verify `< 2 cm` error against CoppeliaSim ground truth.
+  * **Member 3 & 4:** Test predictor + IK catcher inside CoppeliaSim using ground-truth ball positions (`sim.getObjectPosition`) to verify physical catches work before adding camera noise.
+
+### Phase 2: Full System Integration & Tuning (Days 5-8)
+* **Goal:** Connect stereo vision to the Alpha-Beta predictor and IK controller in a single real-time loop.
+* **Day 5:**
+  * **All:** Connect Member 2's 3D stereo output into Member 3's Alpha-Beta filter and Member 4's IK target controller.
+* **Day 6:**
+  * **Member 3 & 4:** Tune `alpha` and `beta` gains to balance noise smoothing vs. prediction lag; tune cup tilt angles to prevent rim bounce-outs.
+* **Day 7:**
+  * **Member 1 & 4:** Build the **Nominal Baseline** mode (toggleable flag in code) and add workspace/velocity failure-mode triggers for the live demo.
+* **Day 8 (Checkpoint 2 - Feature Freeze):**
+  * **All:** Lock core code. Verify that running `python catch_controller.py` runs continuously across multiple consecutive random launches without crashing.
+
+### Phase 3: Benchmarking, GitHub Report & Presentation Prep (Days 9-14)
+* **Goal:** Gather quantitative rubric metrics, build the GitHub page, and rehearse the 10-minute presentation + 5-minute live demo.
+* **Day 9:**
+  * **Member 1 & 4:** Run 50 automated throws for the **Nominal Baseline** and 50 throws for the **Tuned Predictive System**; log catch rates and RMSE values.
+* **Day 10:**
+  * **Member 2 & 3:** Generate high-resolution plots (3D localization error, raw vs. filtered trajectory convergence) and record screen-capture GIFs/videos of successful catches and failure modes.
+* **Day 11:**
+  * **All:** Populate the GitHub `README.md` with all 6 required sections (`Title`, `Team Members and Roles`, `Introduction`, `Approach`, `Results`, `Conclusion`), embedded GIFs, and benchmark tables.
+* **Day 12:**
+  * **All:** Build the 10-minute slide deck (approx. 2-3 slides per member) focusing on technical breakdown, results, and robotics takeaways.
+* **Day 13 (Checkpoint 3 - Dress Rehearsal):**
+  * **All:** Practice the full 10-minute presentation + 5-minute live demo end-to-end, testing live parameter tweaks (`alpha`, `beta`, launch speed) to ensure nothing breaks on stage.
+* **Day 14:**
+  * **All:** Final repository cleanup, verify `requirements.txt` and setup instructions on a clean machine, and submit GitHub link to Canvas.
+
+---
+
+## 4. Core Python Implementation (`BallAlphaBetaPredictor`)
+
 ```python
-import time
 import numpy as np
-import cv2
-from coppeliasim_zmqremoteapi_client import RemoteAPIClient
 
-# 1. Connect to CoppeliaSim
-client = RemoteAPIClient()
-sim = client.require('sim')
+class BallAlphaBetaPredictor:
+    """Gravity-compensated Alpha-Beta filter and ballistic landing predictor."""
 
-# Get Object Handles (Make sure object names in CoppeliaSim match these!)
-cam_left = sim.getObject('/Vision_sensor_left')
-cam_right = sim.getObject('/Vision_sensor_right')
-ik_target = sim.getObject('/IK_target')  # Dummy that the robot arm follows
-ball_handle = sim.getObject('/Ball')     # Used ONLY for testing before vision is ready
+    def __init__(self, alpha=0.65, beta=0.25, gravity=9.81, catch_z=0.5):
+        self.alpha = alpha
+        self.beta = beta
+        self.g = gravity
+        self.catch_z = catch_z
+        self.pos = None  # [x, y, z]
+        self.vel = None  # [vx, vy, vz]
+        self.last_t = None
 
-# Camera parameters (Must match your Vision Sensor properties in CoppeliaSim)
-RES = 256
-FOV_DEG = 60.0
-FOCAL_LENGTH = (RES / 2.0) / np.tan(np.deg2rad(FOV_DEG / 2.0))
+    def reset(self):
+        self.pos = None
+        self.vel = None
+        self.last_t = None
 
-# Catching plane height (meters above ground)
-CATCH_Z = 0.5
-GRAVITY = 9.81
+    def update(self, t, measured_pos):
+        measured_pos = np.array(measured_pos, dtype=float)
 
-# Sliding window for trajectory points: [(t, x, y, z), ...]
-history = []
+        if self.pos is None:
+            self.pos = measured_pos
+            self.vel = np.zeros(3)
+            self.last_t = t
+            return None
 
+        dt = t - self.last_t
+        if dt <= 1e-4:
+            return None
 
-def detect_ball_2d(cam_handle):
-    """[PERSON 2] Finds the (u, v) pixel center of a bright green ball."""
-    img, res = sim.getVisionSensorImg(cam_handle)
-    img = np.frombuffer(img, dtype=np.uint8).reshape((res, res, 3))
-    img = cv2.flip(img, 0)  # CoppeliaSim images are upside-down
+        # 1. Predict state forward using projectile kinematics
+        pred_pos = self.pos + self.vel * dt + np.array([0.0, 0.0, -0.5 * self.g * (dt ** 2)])
+        pred_vel = self.vel + np.array([0.0, 0.0, -self.g * dt])
 
-    # Convert RGB to HSV and threshold for bright green
-    hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV)
-    mask = cv2.inRange(hsv, (40, 100, 100), (80, 255, 255))
+        # 2. Compute measurement residual
+        residual = measured_pos - pred_pos
 
-    moments = cv2.moments(mask)
-    if moments['m00'] > 50:  # Minimum pixel area to ignore noise
-        u = moments['m10'] / moments['m00']
-        v = moments['m01'] / moments['m00']
-        return np.array([u, v])
-    return None
+        # 3. Update state with Alpha-Beta gains
+        self.pos = pred_pos + self.alpha * residual
+        self.vel = pred_vel + (self.beta / dt) * residual
+        self.last_t = t
 
+        return self.predict_interception()
 
-def triangulate_3d(uv_left, uv_right):
-    """[PERSON 2] Converts two 2D pixel points into a 3D world point."""
-    def get_ray(cam_handle, uv):
-        # Normalized camera ray (CoppeliaSim cameras look along +Z)
-        x_cam = (uv - RES / 2.0) / FOCAL_LENGTH
-        y_cam = (uv - RES / 2.0) / FOCAL_LENGTH
-        ray_local = np.array([x_cam, y_cam, 1.0])
-        ray_local /= np.linalg.norm(ray_local)
+    def predict_interception(self):
+        """Returns (target_xyz, impact_velocity_vector, time_to_catch) at z = catch_z."""
+        z0, vz0 = self.pos[2], self.vel[2]
 
-        # Transform ray to world coordinates
-        mat = np.array(sim.getObjectMatrix(cam_handle, -1)).reshape(3, 4)
-        origin = mat[:, 3]
-        ray_world = mat[:, :3] @ ray_local
-        return origin, ray_world
+        discriminant = (vz0 ** 2) - 2.0 * self.g * (z0 - self.catch_z)
+        if discriminant < 0:
+            return None
 
-    p1, d1 = get_ray(cam_left, uv_left)
-    p2, d2 = get_ray(cam_right, uv_right)
+        t_to_catch = (vz0 + np.sqrt(discriminant)) / self.g
+        if t_to_catch <= 0:
+            return None
 
-    # Closest point of approach between two 3D skew lines
-    n = np.cross(d1, d2)
-    n2 = np.cross(d2, n)
-    c1 = p1 + (np.dot((p2 - p1), n2) / np.dot(d1, n2)) * d1
-    return c1
+        x_catch = self.pos[0] + self.vel[0] * t_to_catch
+        y_catch = self.pos[1] + self.vel[1] * t_to_catch
+        v_impact = np.array([self.vel[0], self.vel[1], vz0 - self.g * t_to_catch])
 
-
-def predict_landing(points):
-    """[PERSON 3] Fits trajectory to (t, x, y, z) history and solves for CATCH_Z."""
-    data = np.array(points)
-    t = data[:, 0] - data  # Normalize time relative to first detection
-    x, y, z = data[:, 1], data[:, 2], data[:, 3]
-
-    # Fit linear motion for X and Y: p(t) = v*t + p0
-    vx, x0 = np.polyfit(t, x, 1)
-    vy, y0 = np.polyfit(t, y, 1)
-
-    # Fit vertical motion accounting for gravity: z(t) + 0.5*g*t^2 = vz0*t + z0
-    z_compensated = z + 0.5 * GRAVITY * (t ** 2)
-    vz0, z0 = np.polyfit(t, z_compensated, 1)
-
-    # Solve -0.5*g*t^2 + vz0*t + (z0 - CATCH_Z) = 0
-    coeffs = [-0.5 * GRAVITY, vz0, z0 - CATCH_Z]
-    roots = np.roots(coeffs)
-    real_roots = [r.real for r in roots if np.isreal(r) and r.real > t[-1]]
-
-    if not real_roots:
-        return None
-
-    t_catch = max(real_roots)  # Pick the downward-arc intersection
-    x_catch = x0 + vx * t_catch
-    y_catch = y0 + vy * t_catch
-    return [float(x_catch), float(y_catch), float(CATCH_Z)]
-
-
-# --- Main Simulation Loop ---
-sim.startSimulation()
-print("Simulation started. Waiting for ball...")
-
-try:
-    while sim.getSimulationState() != sim.simulation_stopped:
-        t_now = sim.getSimulationTime()
-
-        # STEP 1: Get 3D ball position
-        uv_l = detect_ball_2d(cam_left)
-        uv_r = detect_ball_2d(cam_right)
-
-        if uv_l is not None and uv_r is not None:
-            pos_3d = triangulate_3d(uv_l, uv_r)
-            
-            # Reset history if a new throw starts (ball jumped back to launcher)
-            if history and np.linalg.norm(pos_3d - history[-1][1:]) > 1.0:
-                history.clear()
-
-            history.append([t_now, pos_3d, pos_3d, pos_3d])
-            if len(history) > 15:
-                history.pop(0)
-
-            # STEP 2: Predict & Move Robot once we have enough frames
-            if len(history) >= 6:
-                target_pos = predict_landing(history)
-                if target_pos is not None:
-                    # Check if target is within robot reach (e.g., 0.85m radius for UR5)
-                    if np.linalg.norm(target_pos[:2]) < 0.85:
-                        # [PERSON 4] Move IK target dummy
-                        sim.setObjectPosition(ik_target, -1, target_pos)
-
-        time.sleep(0.01)
-finally:
-    sim.stopSimulation()
+        return [float(x_catch), float(y_catch), float(self.catch_z)], v_impact, t_to_catch
 ```
 
 ---
 
-## 3. Essential Scene Setup Checklist
+## 5. Benchmark Table Template (For GitHub `README.md`)
 
-Follow these steps in CoppeliaSim so the Python script runs without errors:
-
-* **Simulation Time Step:** Go to *Simulation Settings* and set `dt = 10 ms` (`0.01s`). At the default `50 ms`, fast balls move too far per frame and clip through the catcher.
-* **Vision Sensors:** Add two perspective `Vision Sensors` named `Vision_sensor_left` and `Vision_sensor_right` with resolution `256x256` and a `60°` Field of View overlapping the flight zone.
-* **Ball Setup:** Create a dynamic sphere named `Ball` (radius `0.03m`) colored bright green (`RGB: 0, 255, 0`).
-* **Robot IK Setup:**
-  1. Drag a **UR5** robot into the scene (`Robots -> non-mobile -> UR5`).
-  2. Attach a hollow cup or funnel shape to the UR5's tip (`UR5_connection`), ensuring its physics properties are set to **Respondable** and **Static/Non-dynamic** (parented to the wrist).
-  3. Create two Dummies: place `IK_tip` at the center of the cup opening (parented to the cup) and `IK_target` in the world root.
-  4. Use **Modules -> Kinematics -> Inverse Kinematics Generator** (or `simIK` in a Lua child script on the UR5) to link the `UR5` base, `IK_tip`, and `IK_target`.
-* **Parallel Testing Shortcut:** Before Person 2 finishes the stereo vision tracking, Person 3 and Person 4 can test their trajectory prediction and robot motion immediately by replacing the vision calls with:
-  ```python
-  pos_3d = sim.getObjectPosition(ball_handle, -1)
-  ```
+| Performance Metric | Nominal Baseline (Unfiltered / Reactive) | Predictive System (Stereo Vision + Alpha-Beta + Cup Tilt) | Improvement |
+| :--- | :---: | :---: | :---: |
+| **Catch Success Rate (50 Throws)** | `XX%` | `XX%` | `+XX%` |
+| **Landing Prediction RMSE** | `XX.X cm` | `X.X cm` | `-XX.X cm` |
+| **3D Stereo Localization Error** | `X.X cm` | `X.X cm` | Baseline Sensor Accuracy |
+| **Mean Reaction Lead Time** | `0.00 s` | `0.XX s` | `+0.XX s` |

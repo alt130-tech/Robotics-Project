@@ -1,0 +1,29 @@
+function sysCall_init()
+    ball = sim.getObject('/Ball')
+   
+    --setup random initial velocity
+    v = 2
+    theta = math.random()*math.pi/2 - math.pi/4 -- random between -45deg and +45deg
+    init_vx = v*math.cos(theta)
+    init_vy = v*math.sin(theta)
+   
+    init_vz = math.random()*5 + 1 -- random float between 1 and 6
+   
+end
+
+
+function sysCall_actuation()
+    if sim.getSimulationTime() > 1 and not launched then
+        launched = true
+
+        sim.setObjectFloatParam(ball,
+            sim.shapefloatparam_init_velocity_x, init_vx)
+           
+        sim.setObjectFloatParam(ball,
+            sim.shapefloatparam_init_velocity_y, init_vy)
+
+        sim.setObjectFloatParam(ball,
+            sim.shapefloatparam_init_velocity_z, init_vz)
+
+        sim.resetDynamicObject(ball)
+    end

@@ -1,0 +1,132 @@
+import coppeliasim_zmqremoteapi_client as zmq
+import matplotlib.pyplot as plt
+import numpy as np
+import my_functions as func
+import ecse373_vision_utils as utils
+import scipy.linalg as linalg
+
+# Declare the following parameters
+f = 0.020 # focal length in meters
+pixels_per_inch = 560.0165995731867 
+
+# initialize connection and object handles!
+client = zmq.RemoteAPIClient()
+sim = client.getObject('sim')
+cameraXY_handle = sim.getObject("/Vision_sensorXY")
+cameraXZ_handle = sim.getObject("/Vision_sensorXZ")
+
+# For testing purposes, will compare calculations with the actual ball position
+ball_handle = sim.getObject("/Ball")
+
+# Pull necessary information about the cameras
+
+# Positions in world frame
+cameraXY_pos = sim.getObjectPosition(cameraXY_handle, -1)
+cameraXZ_pos = sim.getObjectPosition(cameraXZ_handle, -1)
+
+# Calculate their K matrices
+KXY = func.K_matrix(cameraXY_handle, f, pixels_per_inch)
+KXZ = func.K_matrix(cameraXZ_handle, f, pixels_per_inch)
+
+
+# this will give the image from the camera whenever called
+def get_camera_image(sim, camera_handle):
+    image, resolution = sim.getVisionSensorImg(camera_handle, 0)
+    width, height = resolution
+    image = np.frombuffer(image, dtype=np.uint8).reshape(
+        height, width, 3
+        )
+    return np.flip(image, axis=1) #flip so horizontal matches cam view
+
+#main thread to constantly retrieve the current images, recalculate position, and plot
+def main():
+    #First must initialize all the plots and data that we want to update live
+    
+    #two different cams for 3D location!
+    imageXY = get_camera_image(sim, cameraXY_handle)
+    imageXZ = get_camera_image(sim, cameraXZ_handle)
+
+    # Threshold images for red
+    pixel_positionsXY = func.threshold_RGB(imageXY, target_color = 0, thresh=50)
+    pixel_positionsXZ = func.threshold_RGB(imageXZ, target_color = 0, thresh=50)
+
+    # Calculate pixel centroids, make sure to return nothing if there is nothing
+    centroidXY = (
+    func.get_pixel_centroid(pixel_positionsXY) if pixel_positionsXY[0].size else None
+    )
+    centroidXZ = (
+    func.get_pixel_centroid(pixel_positionsXZ) if pixel_positionsXZ[0].size else None
+    )
+    
+    # Setup all the plotting stuff
+    figure, axes = plt.subplots(1, 2)
+    
+    # This will display the images coming from each camera
+    imageXY_artist = axes[0].imshow(imageXY)
+    imageXZ_artist = axes[1].imshow(imageXZ)
+    
+    # This will display the centroid of the ball with a marker for each camera image
+    centroidXY_artist, = axes[0].plot([], [], "x", color="yellow", markersize=12, markeredgewidth=2)
+    centroidXZ_artist, = axes[1].plot([], [], "x", color="yellow", markersize=12, markeredgewidth=2)
+    
+    if centroidXY is not None:
+      centroidXY_artist.set_data([centroidXY[0]], [centroidXY[1]])
+    if centroidXZ is not None:
+      centroidXZ_artist.set_data([centroidXZ[0]], [centroidXZ[1]])
+    
+    # Titles & axis off
+    axes[0].set_title("Vision_sensorXY")
+    axes[1].set_title("Vision_sensorXZ")
+    for axis in axes:
+      axis.axis("off")
+
+    #live updates to the tracking and plotting
+    try:
+      while plt.fignum_exists(figure.number):
+        imageXY = get_camera_image(sim, cameraXY_handle)
+        imageXZ = get_camera_image(sim, cameraXZ_handle)
+        
+        # Update the cam image
+        imageXY_artist.set_data(imageXY)
+        imageXZ_artist.set_data(imageXZ)
+
+        # Re-threshold the images for red
+        pixel_positionsXY = func.threshold_RGB(imageXY, target_color=0, thresh=25)
+        pixel_positionsXZ = func.threshold_RGB(imageXZ, target_color=0, thresh=25)
+        
+        # If there is any red, calculate the centroid and update the plot
+        if pixel_positionsXY[0].size:
+          centroidXY = func.get_pixel_centroid(pixel_positionsXY)
+          centroidXY_artist.set_data([centroidXY[0]], [centroidXY[1]])
+        else:
+          centroidXY_artist.set_data([], [])
+          centroidXY = None
+        if pixel_positionsXZ[0].size:
+          centroidXZ = func.get_pixel_centroid(pixel_positionsXZ)
+          centroidXZ_artist.set_data([centroidXZ[0]], [centroidXZ[1]])
+        else:
+          centroidXZ_artist.set_data([], [])
+          centroidXZ = None
+
+        # Check if the ball is in view, then calc position
+        position_ball = None
+        if centroidXY is not None and centroidXZ is not None:
+            #Calculate rays from camera origins through the detected centroids.
+            dXY = linalg.inv(KXY) @ np.array([centroidXY[0], centroidXY[1], 1])
+            dXZ = linalg.inv(KXZ) @ np.array([centroidXZ[0], centroidXZ[1], 1])
+            # Try to find the point of intersection of these two rays
+            position_ball = func.position_best_guess(np.array(cameraXY_pos), dXY, np.array(cameraXZ_pos), dXZ)
+            
+            print(f"Ball position: {position_ball}", flush=True)
+            print(f"Actual ball position: {sim.getObjectPosition(ball_handle, -1)}", flush=True)
+
+        figure.canvas.draw_idle()
+        plt.pause(0.03)
+    except KeyboardInterrupt:
+      pass
+    finally:
+      plt.close(figure)
+
+
+if __name__ == "__main__":
+	main()

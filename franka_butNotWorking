@@ -1,0 +1,39 @@
+function sysCall_init()
+    sim = require('sim')
+    simIK = require('simIK')
+
+    local robotBase = sim.getObject('/Franka')
+    local ikTip = sim.getObject('/IK_tip')
+    local ikTarget = sim.getObject('/IK_target')
+
+    -- Align IK_target orientation with IK_tip at startup so they match
+    local tipPose = sim.getObjectPose(ikTip, -1)
+    sim.setObjectPose(ikTarget, -1, tipPose)
+
+    ikEnv = simIK.createEnvironment()
+    ikGroup = simIK.createGroup(ikEnv)
+
+    -- Higher damping (0.15) prevents wild joint snapping near singularities
+    simIK.setGroupCalculation(ikEnv, ikGroup, simIK.method_damped_least_squares, 0.15, 30)
+    
+    -- Constrain X, Y, Z position AND keep the Z-axis pointing upright
+    local constraints = simIK.constraint_position | simIK.constraint_z
+    simIK.addElementFromScene(ikEnv, ikGroup, robotBase, ikTip, ikTarget, constraints)
+end
+
+function sysCall_actuation()
+    simIK.handleGroup(ikEnv, ikGroup, {syncWorlds = true})
+end
+
+function sysCall_cleanup()
+    simIK.eraseEnvironment(ikEnv)
+end
+
+
+function sysCall_actuation()
+    simIK.handleGroup(ikEnv, ikGroup, {syncWorlds = true})
+end
+
+function sysCall_cleanup()
+    simIK.eraseEnvironment(ikEnv)
+end

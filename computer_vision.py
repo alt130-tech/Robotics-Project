@@ -5,7 +5,7 @@ import my_functions as func
 import ecse373_vision_utils as utils
 import scipy.linalg as linalg
 
-# Declare the following parameters
+# These parameters were pulled from previous assignment, may not be relevant
 f = 0.020 # focal length in meters
 pixels_per_inch = 560.0165995731867 
 
@@ -14,6 +14,13 @@ client = zmq.RemoteAPIClient()
 sim = client.getObject('sim')
 cameraXY_handle = sim.getObject("/Vision_sensorXY")
 cameraXZ_handle = sim.getObject("/Vision_sensorXZ")
+
+# Pull perspective camera parameters (should be the same for both cameras)
+# Resolutions
+res_x = sim.getObjectInt32Param(cameraXY_handle, sim.visionintparam_resolution_x)
+res_y = sim.getObjectInt32Param(cameraXY_handle, sim.visionintparam_resolution_y)
+# Perspective angle
+
 
 # For testing purposes, will compare calculations with the actual ball position
 ball_handle = sim.getObject("/Ball")
@@ -24,19 +31,57 @@ ball_handle = sim.getObject("/Ball")
 cameraXY_pos = sim.getObjectPosition(cameraXY_handle, -1)
 cameraXZ_pos = sim.getObjectPosition(cameraXZ_handle, -1)
 
-# Calculate their K matrices
-KXY = func.K_matrix(cameraXY_handle, f, pixels_per_inch)
-KXZ = func.K_matrix(cameraXZ_handle, f, pixels_per_inch)
+# Pull world transformation matrices for each camera
+T_camXY_world = np.array(sim.getObjectMatrix(cameraXY_handle,-1)).reshape(3,4)
+T_camXZ_world = np.array(sim.getObjectMatrix(cameraXZ_handle,-1)).reshape(3,4)
+# These are just the rotation matrices for each camera
+R_XY = T_camXY_world[:3, :3]
+R_XZ = T_camXZ_world[:3, :3]
 
 
 # this will give the image from the camera whenever called
 def get_camera_image(sim, camera_handle):
+    '''
+    This will take in the sim and the cam handle, and output the image in the right format
+    Will be repeatedly called in the main loop
+    ''' 
     image, resolution = sim.getVisionSensorImg(camera_handle, 0)
     width, height = resolution
     image = np.frombuffer(image, dtype=np.uint8).reshape(
         height, width, 3
         )
     return np.flip(image, axis=1) #flip so horizontal matches cam view
+  
+def K_matrix(cam_handle):
+    '''
+    given the camera handle, will return the intrinsic camera matrix
+    Using the perspective angle and resolution. 
+    End goal is to construct a ray from the origin of the camera to the object.
+    '''
+    
+    #get both resolution params and perspective angle
+    W = sim.getObjectInt32Param(cam_handle, sim.visionintparam_resolution_x)
+    H = sim.getObjectInt32Param(cam_handle, sim.visionintparam_resolution_y)
+    fov = sim.getObjectFloatParam(cam_handle, sim.visionfloatparam_perspective_angle)
+    
+    #Center of image in pixels
+    cx = W/2
+    cy = H/2
+
+    #For perspective cam, focal length depends on perspective angle and resolution
+    fx = cx / np.tan(fov / 2)
+    fy = cy / np.tan(fov / 2)
+    
+    
+    K = np.array([[fx, 0, cx],
+                  [0, fy, cy],
+                  [0, 0, 1]])  
+    return K 
+  
+# Calculate intrinsic camera matrices for both cameras
+# Will be used to calculate the object rays from the camera
+KXY = K_matrix(cameraXY_handle, f, pixels_per_inch)
+KXZ = K_matrix(cameraXZ_handle, f, pixels_per_inch)  
 
 #main thread to constantly retrieve the current images, recalculate position, and plot
 def main():
@@ -111,11 +156,16 @@ def main():
         # Check if the ball is in view, then calc position
         position_ball = None
         if centroidXY is not None and centroidXZ is not None:
-            #Calculate rays from camera origins through the detected centroids.
+            #Calculate rays coming from the camera origins through the detected centroids.
             dXY = linalg.inv(KXY) @ np.array([centroidXY[0], centroidXY[1], 1])
             dXZ = linalg.inv(KXZ) @ np.array([centroidXZ[0], centroidXZ[1], 1])
-            # Try to find the point of intersection of these two rays
-            position_ball = func.position_best_guess(np.array(cameraXY_pos), dXY, np.array(cameraXZ_pos), dXZ)
+            
+            # Rotate the rays to world frame
+            dXY_world = R_XY @ dXY
+            dXZ_world = R_XZ @ dXZ
+            
+            # Try to find the point of intersection of these two rays in the world frame
+            position_ball = func.position_best_guess(np.array(cameraXY_pos), dXY_world, np.array(cameraXZ_pos), dXZ_world)
             
             print(f"Ball position: {position_ball}", flush=True)
             print(f"Actual ball position: {sim.getObjectPosition(ball_handle, -1)}", flush=True)

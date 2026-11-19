@@ -19,8 +19,9 @@ cameraXZ_handle = sim.getObject("/Vision_sensorXZ")
 # Resolutions
 res_x = sim.getObjectInt32Param(cameraXY_handle, sim.visionintparam_resolution_x)
 res_y = sim.getObjectInt32Param(cameraXY_handle, sim.visionintparam_resolution_y)
-# Perspective angle
 
+#Gravity!
+gravity = sim.getArrayParam(sim.arrayparam_gravity)[2]
 
 # For testing purposes, will compare calculations with the actual ball position
 ball_handle = sim.getObject("/Ball")
@@ -78,14 +79,71 @@ def K_matrix(cam_handle):
                   [0, 0, 1]])  
     return K 
   
+def trajectory_calc(positions, times):
+    '''
+    The input should be a list of 3D positions of the ball at at least 2 points in time, and a list of those times.
+    Paramaterizes the parabolic trajectory of of the ball.
+    
+    Want vector coefficients such that at^2 + bt + c gives world position at time t
+    c will just be the initial position, a will just be gravity. Must calculate b (initial velocity).
+    
+    Returns three vector coefficients [a,b,c]
+    
+    NOTE: Assuming that gravity is the only acceleration on the ball
+    '''
+    # Initial space and time location
+    p0 = positions[0]
+    t0 = times[0]
+    dt = times[1] - t0
+    
+    # With no x or y acceleration, these velocities are easy to calculate
+    vx = (positions[1][0] - p0[0]) / dt
+    vy = (positions[1][1] - p0[1]) / dt
+    
+    # Account for gravity in z direction
+    vz = (positions[1][2] - p0[2] - .5 * gravity * (times[1]**2 - t0**2))/ dt
+    
+    # The three vector coefficients
+    c = np.array(p0)
+    b = np.array([vx, vy, vz])
+    a = np.array([0, 0, gravity])
+    
+    return [a, b, c], t0
+    
+def guess_catchPosition(coeffs, target_height, t0):
+    '''
+    Given parabolic paramaterization and a target catch height, this will output the time and position where the ball will be
+    '''
+    # Want to solve for certain z value, so pull z coefficients
+    az = coeffs[0][2]
+    bz = coeffs[1][2]
+    # Solving for when it's at the target_height
+    cz = coeffs[2][2] - target_height
+    
+    # Quadratic formula! Specifically want the larger root.
+    target_t = (-bz + np.sqrt(bz**2 - 4*az*cz))/(2*az)
+    
+    # Plug back in for the position
+    target_pos = coeffs[2] + coeffs[1] * target_t + 0.5*coeffs[0] * target_t**2
+    
+    # Add back t0 for the actual simulation time
+    return target_pos, (target_t + t0)
+    
+    
+  
 # Calculate intrinsic camera matrices for both cameras
 # Will be used to calculate the object rays from the camera
-KXY = K_matrix(cameraXY_handle, f, pixels_per_inch)
-KXZ = K_matrix(cameraXZ_handle, f, pixels_per_inch)  
+KXY = K_matrix(cameraXY_handle)
+KXZ = K_matrix(cameraXZ_handle)  
 
 #main thread to constantly retrieve the current images, recalculate position, and plot
 def main():
     #First must initialize all the plots and data that we want to update live
+    
+    # Initialize a list to store the ball positions over time for trajectory calculations
+    ball_positions = []
+    # Need times for trajectory calculations
+    simulation_times = []
     
     #two different cams for 3D location!
     imageXY = get_camera_image(sim, cameraXY_handle)
@@ -130,6 +188,8 @@ def main():
       while plt.fignum_exists(figure.number):
         imageXY = get_camera_image(sim, cameraXY_handle)
         imageXZ = get_camera_image(sim, cameraXZ_handle)
+        actual_position = sim.getObjectPosition(ball_handle, -1)
+        
         
         # Update the cam image
         imageXY_artist.set_data(imageXY)
@@ -167,8 +227,17 @@ def main():
             # Try to find the point of intersection of these two rays in the world frame
             position_ball = func.position_best_guess(np.array(cameraXY_pos), dXY_world, np.array(cameraXZ_pos), dXZ_world)
             
-            print(f"Ball position: {position_ball}", flush=True)
-            print(f"Actual ball position: {sim.getObjectPosition(ball_handle, -1)}", flush=True)
+            # Update the running data lists 
+            simulation_times.append(sim.getSimulationTime())
+            ball_positions.append(position_ball)
+            
+            #print(f"Ball position: {position_ball}", flush=True)
+            #print(f"Actual ball position: {actual_position}", flush=True)
+            
+        if len(ball_positions) >= 2:
+            coeffs, t0 = trajectory_calc(ball_positions, simulation_times)
+            target_position, target_t = guess_catchPosition(coeffs, .5, t0)
+            print(target_position, target_t)
 
         figure.canvas.draw_idle()
         plt.pause(0.03)

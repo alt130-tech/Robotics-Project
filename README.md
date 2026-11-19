@@ -1,4 +1,11 @@
-# ECSE 373 Project Plan: Predictive 3D Ball-Catching Manipulator (Franka Emika Panda)
+# ECSE 373 Final Project Fall 2026: Catch That Ball
+
+## Team Members and Roles
+
+**Reid:**
+- Responsible for working through camera-vision and mid flight ball positioning to feed predictive path planning and inform the inverse kinematics of the basket
+  - Camera-vision includes establishing camera locations and getting proper view of ball, calculating the centroid of the ball, using (kinematics?) to find position at .5 
+
 
 **Target Deliverables:**
 1. Working CoppeliaSim + Python (ZeroMQ Remote API) real-time simulation using a **7-DOF Franka Emika Panda**

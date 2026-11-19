@@ -113,28 +113,7 @@ def threshold_RGB(image_array, target_color, thresh=25, color_margin=40):
 
 #New functions
 
-def K_matrix(cam_handle, focal_length, pixels_per_inch):
-    '''
-    given the camera handle, will return the K matrix for that camera
-    Using the focal lengths and resolution. 
-    End goal is to construct a ray from the origin of the camera to the object.
-    '''
-    client = zmq.RemoteAPIClient()
-    sim = client.getObject('sim')
-    
-    #get both resolution params
-    W = sim.getObjectInt32Param(cam_handle, sim.visionintparam_resolution_x)
-    H = sim.getObjectInt32Param(cam_handle, sim.visionintparam_resolution_y)
 
-    fx = focal_length * pixels_per_inch * 39.3701
-    fy = focal_length * pixels_per_inch * 39.3701
-    cx = (W-1)/2
-    cy = (H-1)/2
-    
-    K = np.array([[fx, 0, cx],
-                  [0, fy, cy],
-                  [0, 0, 1]])  
-    return K 
 
 def position_best_guess(cam1_origin, ray1_direction, cam2_origin, ray2_direction):
     '''
@@ -153,7 +132,13 @@ def position_best_guess(cam1_origin, ray1_direction, cam2_origin, ray2_direction
     if norm < 1e-6:
         return None
 
-    def distance_function(t,s):
+    def distance_function(parameters):
+        '''
+        This is the distance function that will be used to minimize the distance between the rays
+        Will paramaterize the rays and figure out which parameters give the closest point
+        '''
+
+        t, s = parameters
         point_ray1 = cam1_origin + t * d1
         point_ray2 = cam2_origin + s * d2
         return np.linalg.norm(point_ray1 - point_ray2)
@@ -162,7 +147,7 @@ def position_best_guess(cam1_origin, ray1_direction, cam2_origin, ray2_direction
     result = opt.minimize(distance_function, [0, 0], method='BFGS')
     t, s = result.x
 
-    # Calculate the closest points on each ray
+    # Using the optimal parameters, figure out the two guesses of the position
     closest_point_ray1 = cam1_origin + t * d1
     closest_point_ray2 = cam2_origin + s * d2
 

@@ -4,7 +4,26 @@
 
 **Reid:**
 - Responsible for working through camera-vision and mid flight ball positioning to feed predictive path planning and inform the inverse kinematics of the basket
-  - Camera-vision includes establishing camera locations and getting proper view of ball, calculating the centroid of the ball, using (kinematics?) to find position at .5 
+  - Camera-vision includes establishing camera locations and getting proper view of ball, calculating the centroid of the ball, using (kinematics?RAP209) to find position at .5 m off the ground
+- Responsible for collaborating with Alex to use her ball launching code and establised scene to adapt his camera vision and tracking code so that they work together in Lua and Python
+- Responsible for collaborating with Krish to ensure that his tracking/predictive code can actually feed Krish's part useable information
+
+**Hoang:**
+- Responsible for creating the basket in solidWorks for the balls to land in
+- Responsible for connecting the basket to the end effector so as to not interfere with the robot's motion
+- Responsible for placing a camera in the basket/above the basket (for what? HMN39)
+- Responsible for collaborating with Alex to establish when the ball collides with the basket and will be considered caught
+
+**Krish:**
+- Responsible for orienting the end effector so that the basket is always up-right so the ball can be caught if thrown within the vicinty of the basket
+- Responsible for working through the inverse kinematics required to position the robot where it needs to be according to predictive path planning (does this sound right? KSG84)
+- Responible for collaborating with Reid to take the information that Reid gathers about the position of the ball to move the basket to where the ball will land
+
+**Alex:**
+- Responsible for writing the ball launching code and adding noise so that the ball acts as if there is a wind acting against it
+- Responsible for collaborating with Reid to incorporate his camera vision and tracking code with her scene so that they work together in Lua and Python
+- Responsible for collaborating with Hoang to establish when the ball collides with the basket and will be considered caught so that she can keep the ball regenerating
+- Responsible for documentation and writing/organizing the final written report and presentation
 
 
 **Target Deliverables:**

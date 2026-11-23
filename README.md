@@ -25,15 +25,8 @@
 - Responsible for collaborating with Hoang to establish when the ball collides with the basket and will be considered caught so that she can keep the ball regenerating
 - Responsible for documentation and writing/organizing the final written report and presentation
 
-
-**Target Deliverables:**
-1. Working CoppeliaSim + Python (ZeroMQ Remote API) real-time simulation using a **7-DOF Franka Emika Panda**
-2. GitHub Repository (`README.md` formatted to ECSE 373 Project Page Guidelines)
-3. 10-Minute Presentation + 5-Minute Live Interactive Demo
-
----
-
-## 1. System Architecture & Course Integration
+## Introduction
+This project was chosen for it's integration of multiple topics from our class. We also liked the variability that this project offered when first selected. There were many different 
 
 To earn **5/5 on Integration of Topics & Technical Complexity**, this architecture connects three core **ECSE 373** concepts with two external robotics upgrades (stereo ray-intersection and velocity-aligned catching on a 7-DOF redundant manipulator):
 

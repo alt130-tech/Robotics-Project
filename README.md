@@ -81,7 +81,13 @@ What it does and how it does it (alt130)
 #### Tracking the Ball
 - [Original Computer Vision Ball Tracking](computer_vision.py)
 
-What it does and how it does it -- RAP209 (don't fill in or edit yet please, I will do more just getting organization down first)
+What it does and how it does it? -- why the .5 m off the ground and how this translates to tracking the ball. Here is where you should name drop functions pulled from my_functions.py and link that file when you talk about it. 
+
+What inputs does it take? How does it get it's outputs from these inouts and what does it output for Krish's code?
+
+Would definitely be beneficial to add how you figured out +/- 10% error and maybe a chart too. Also like in a physics lab report from freshman year show all of your equations used to get to where you got.
+
+-- RAP209 (don't fill in or edit yet please, I will do more just getting organization down first)
 
 ### Part 2: Catching the Ball and Repeating
 
@@ -113,7 +119,8 @@ include where you may have struggled and SPECIFIC DIMENSIONAL limitations. Justi
 
 Why this was necessary here
 
-How we chose to tackle this problem here
+How we chose to tackle this problem here. Also like in a physics lab report from freshman year show all of your equations used to get to where you got.
+
 
 ##### Limitatoins
 Here, does this get stuck in singularity? Give us less reach on the robot? Or are there no limitations truly with this configuration and we're golden.
@@ -123,7 +130,8 @@ Here, does this get stuck in singularity? Give us less reach on the robot? Or ar
 
 How it works, inputs and outputs. What it takes from Reid's code and how it works within yours
 
-Why this is the necessary approach? what adavntages does IK solving offer that other solutions don't. 
+Why this is the necessary approach? what adavntages does IK solving offer that other solutions don't. Also like in a physics lab report from freshman year show all of your equations used to get to where you got.
+
 
 ##### Limitations
 
@@ -134,7 +142,8 @@ super important here, we need data and some charts/graphics. Chua has emphasized
 ### Proportional Control
 - section of script
 
-What this does and why it is necessary. He said the other option was Alpha-beta filtering so let's talk about why you chose proportional control and how this is outside the scope of the class. Talk about how it works in conjunction with Hoang's basket and camera placement (HMN39 & KSG84) 
+What this does and why it is necessary. He said the other option was Alpha-beta filtering so let's talk about why you chose proportional control and how this is outside the scope of the class. Talk about how it works in conjunction with Hoang's basket and camera placement (HMN39 & KSG84) Also like in a physics lab report from freshman year show all of your equations used to get to where you got.
+
 
 #### Limitations
 

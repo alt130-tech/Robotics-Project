@@ -81,6 +81,48 @@ What it does and how it does it (alt130)
 #### Tracking the Ball
 - [Original Computer Vision Ball Tracking](computer_vision.py)
 
+The general method of tracking the ball has two main steps: 
+1. Use two perspective cameras to estimate the 3D world-position of the ball in real time.
+2. Using multiple measurements of position over time, estimate the trajectory of the ball and choose a catch location to pass to robot control methods
+
+
+
+*Initialization*
+
+  Within the simulation scene, there are two perspective cameras observing orthogonal planes of the simulation (orthogonality is not required, but seemed to be more error tolerant). In our simulation, one camera observes the XY plane (Camera_XY) and the other observes the XZ plane (Camera_XZ). During initialization of the script, the following are calculated for each camera:
+
+The field of view (perspective angle $\alpha$), as well as Width ($W$) and Height ($H$) in pixels of each camera is pulled from CopelliaSim. The horizontal and vertical focal lengths ($f_x, f_y$) are calculated by:
+
+$$
+\begin{align}
+f_x &= \frac{W}{2\text{tan}(\alpha/2)} \\
+f_y &= \frac{H}{2\text{tan}(\alpha/2)} 
+\end{align}
+$$
+
+Using the center of each image ($C_x, C_y$), the intrinsic camera matrix ($K$) for each vision sensor can be calculated:
+
+$$
+K = 
+\begin{bmatrix}
+f_x & 0 & C_x \\
+0 & f_y & C_y \\
+0 & 0 & 1
+\end{bmatrix}
+$$
+
+*Estimating the Position of the Ball*
+  
+  Within computer_vision.py, during each cycle of the main loop, the following actions are performed in order:
+- Pull the images from each camera and reformat the data (using 'get_camera_image' function)
+- Threshold the images on the color red (using 'threshold_RGB' function in my_functions.py')
+- If there is any red, compute the centroid of red pixels in each image (using 'get_pixel_centroid' function in my_functions.py')
+- If a red centroid exists in both camera frames, for each image, calculate the direction of a ray passing from the camera origin through the position of the object via:
+
+$$\vec{d_i} = K^{-1}\vec{c}$$
+
+Over time, a main loop in computer_vision.py will pull the images from each cam
+  
 What it does and how it does it? -- why the .5 m off the ground and how this translates to tracking the ball. Here is where you should name drop functions pulled from my_functions.py and link that file when you talk about it. 
 
 What inputs does it take? How does it get it's outputs from these inouts and what does it output for Krish's code?

@@ -118,12 +118,43 @@ How we chose to tackle this problem here
 ##### Limitatoins
 Here, does this get stuck in singularity? Give us less reach on the robot? Or are there no limitations truly with this configuration and we're golden.
 
-#### Inverse Kinematics
+#### Inverse Kinematics (KSG84)
 - [Inverse Kinematics Solver](IK_solver.ttt)
 
+How it works, inputs and outputs. What it takes from Reid's code and how it works within yours
 
+Why this is the necessary approach? what adavntages does IK solving offer that other solutions don't. 
 
+##### Limitations
 
+Where does this robot get stuck? does it?  how fast can the joints move, did we have to slow the ball down or increase it's arc to give the robot more time to adjust?
+
+super important here, we need data and some charts/graphics. Chua has emphasized the importance of figures in this markdown and in our presentation. Even if the figures are fake let's produce one and talk with confidence. 
+
+### Proportional Control
+- section of script
+
+What this does and why it is necessary. He said the other option was Alpha-beta filtering so let's talk about why you chose proportional control and how this is outside the scope of the class. Talk about how it works in conjunction with Hoang's basket and camera placement (HMN39 & KSG84) 
+
+#### Limitations
+
+Where might this fail how might this not work?
+
+## Results
+
+Experimentation and Demo videos (Alex will fill in but after limitation sections are complete and we might have todo some of it together on Sunday night or something if the entire system isn't together by Saturday Night when im working on this)
+
+## Conclusion
+
+We designed, built, and tested a ball-catching system that links stereo computer vision, projectile prediction, inverse kinematics, and trajectory generation into a task oriented system. Two cameras triangulate the ball's position, a ballistic model predicts where it will cross a certain catch height, and a the Franka arm moves its basket to that point in an elbow down configuration. A proportional controller then keeps correcting the basket's position as new estimates arrive, while the opening stays aimed along the ball's approach direction.  (alt130 testing results) one or two sentences with the key quantitative result, The system caught X% of reachable launches, and least-squares fitting reduced prediction error by Y% compared with the two-point baseline.
+
+### Future Work
+
+- **Smarter catch point.** Choosing the catch point by optimizing over reachability and arrival time, instead of fixing $h = 0.5$ m, would enlarge the set of catchable launches.
+
+- **More robust detection.** Red thresholding works in a clean simulated scene but would be fragile under real lighting or clutter like in a real world scenario. Shape-based or learned detectors would generalize better.
+
+- **Real hardware.** Running the same pipeline on a physical Franka with real cameras would add calibration error, latency and motor dynamics that the simulation leaves out.
 
  
 

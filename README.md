@@ -32,11 +32,25 @@ This project was chosen for it's integration of multiple topics from our class. 
 Using an integration of concepts that we learned in ECSE 373we will successfully complete this task.
 | Course Concept | How We Use It | Where We Use It | 
 |---|---|---|
-| **Computer vision and camera models** | RGB color detection and differentiation, pixel centroid detection, and the pinhole matrix built from each camera's field of view and resolution | [Computer Vision]() |
-| **Coordinate frames and homogeneous transforms** | Rotating camera rays into the world frame; expressing target poses in the robot base frame; building a rotation matrix for the basket orientation | - [Inverse Kinematic Solver]() - [Computer Vision]() |
-| **Inverse kinematics** | Solving for a 7-joint configuration that reaches a full 6-DOF target pose using `simIK` | [Inverse Kinematic Solver]() |
-| **Trajectory generation** | Velocity-, acceleration- and jerk-limited joint motion using `sim.moveToConfig` | [Inverse Kinematic Solver]() |
+| **Computer vision and camera models** | RGB color detection and differentiation, pixel centroid detection, and the pinhole matrix built from each camera's field of view and resolution | [Computer Vision](computer_vision.py) |
+| **Coordinate frames and homogeneous transforms** | Rotating camera rays into the world frame; expressing target poses in the robot base frame; building a rotation matrix for the basket orientation | - [Inverse Kinematic Solver](IK_solver.ttt)  - [Computer Vision](computer_vision.py) |
+| **Inverse kinematics** | Solving for a 7-joint configuration that reaches a full 6-DOF target pose using `simIK` | [Inverse Kinematic Solver](IK_solver.ttt) |
+| **Trajectory generation** | Velocity-, acceleration- and jerk-limited joint motion using `sim.moveToConfig` | [Inverse Kinematic Solver](IK_solver.ttt) |
 
+However, we also go beyond the scope of what we learned to integrate in ECSE 373 by utilizing proportioncal control. After the arm reaches the predicted catch point, a proportional controller keeps nudging the basket toward the latest ball estimate. This corrects prediction errors and sensor noise so the ball lands in the center of the basket. We also are utilizing stereo triangulation by using two overlapping camera rays to track the ball's constantly changing depth.
+
+Our final demo is a real-time CoppeliaSim simulation in which:
+ 
+1. A ball is launched toward a Franka Emika Panda arm with a randomized velocity.
+2. Two cameras track the ball, and a live window shows both camera feeds with the detected ball marked.
+3. The system predicts where the ball will cross the catch height and sends that point to the robot.
+4. The arm moves its basket to the catch point, aims the opening at the incoming ball, and catches it.
+
+The launch parameters can be changed live to show both the system's capabilities and its failure modes. The range of the ball's launch can be changed as well as the amount of noise the ball incurs as it travels.
+
+---
+
+## Approach
 To earn **5/5 on Integration of Topics & Technical Complexity**, this architecture connects three core **ECSE 373** concepts with two external robotics upgrades (stereo ray-intersection and velocity-aligned catching on a 7-DOF redundant manipulator):
 
 ```text

@@ -60,6 +60,19 @@ Within each of these sections there were many different files and steps necessar
 
 ### Part 1: Launch and Track
 
+```mermaid
+flowchart TB
+    subgraph PART1 [Part 1: Launch and Track]
+        direction LR
+        L[Ball Launch Script<br/>Lua] -->|initial velocity vx, vy, vz| P[CoppeliaSim Physics Engine]
+        P -->|ball in flight| CAM[Vision Sensors XY and XZ]
+        CAM -->|RGB images via ZMQ Remote API| SEG[Color Segmentation and Centroid<br/>my_functions.py]
+        SEG -->|pixel centroid u, v per camera| RAY[Back-projection<br/>K inverse and camera rotation R]
+        RAY -->|two world-frame rays: origin + direction| TRI[Stereo Triangulation<br/>position_best_guess]
+        TRI -->|3D ball position + timestamp| PRED[Ballistic Fit and Catch-Point Prediction<br/>trajectory_calc, guess_catchPosition]
+    end
+```
+
 #### Launching the Ball
 - [Original Ball Launching Script](Ball_Launch_Code)
 
@@ -71,6 +84,19 @@ What it does and how it does it (alt130)
 What it does and how it does it -- RAP209 (don't fill in or edit yet please, I will do more just getting organization down first)
 
 ### Part 2: Catching the Ball and Repeating
+
+```mermaid
+flowchart TB
+    subgraph PART2 [Part 2: Catch and Repeat]
+        direction LR
+        IK[Inverse Kinematics<br/>simIK.findConfig] -->|7 joint angles| TRAJ[Jerk-Limited Trajectory<br/>sim.moveToConfig]
+        TRAJ -->|joint target positions each step| ARM[Franka Arm and Basket]
+        ARM -->|current basket position| PC[Proportional Position Correction<br/>+ Basket Orientation getOrientation]
+        PC -->|corrected target pose: position + rotation| IK
+    end
+ 
+    PART1 -->|catch point x, y, z + catch time;<br/>int32 signal 'move' = 1;<br/>updated estimates each frame| PART2
+```
 
 #### Designing and Attaching the Basket
 - ADD SOLIDWORKS FILE HERE

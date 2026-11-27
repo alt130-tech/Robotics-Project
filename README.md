@@ -136,19 +136,18 @@ $$ \vec{d} = {}^{\text{world}}R_{\text{cam}} \vec{d}_{\text{cam}} $$
 
 Using the known position of each camera, and the two direction vectors associated with each cameras image of the ball, 'position_best_guess' from my_functions.py is ran. Ideally, the two rays should intersect at the position of the ball, but computationally this is not helpful. Instead, 'position_best_guess' parameterizes the two rays (from cam-origins through the ball), and minimizes a distance function across the rays to find the point closest to intersection. This produces two position guesses of the ball. These are averaged to produce an estimate of the 3D position of the ball in world-frame. 
 
+![Position Estimation Diagram](perspective_image.png)
+
 This section of the code will store the calculated positions of the ball and the simulation times in a list that lives outside of the loop for usage later.
 
 *Estimating the Trajectory of the Ball*
 
-Once a time
-  
-What it does and how it does it? -- why the .5 m off the ground and how this translates to tracking the ball. Here is where you should name drop functions pulled from my_functions.py and link that file when you talk about it. 
+With the assumption that gravity is the only force acting on the ball, once a time-series of two positions of the ball are calculated, the entire trajectory can be calculated. 
 
-What inputs does it take? How does it get it's outputs from these inouts and what does it output for Krish's code?
+$$ \vec{x}(t) = \vec{x}_0 + \vec{v}_0 t + \frac{\vec{g}}{2} t^2 $$
 
-Would definitely be beneficial to add how you figured out +/- 10% error and maybe a chart too. Also like in a physics lab report from freshman year show all of your equations used to get to where you got.
 
--- RAP209 (don't fill in or edit yet please, I will do more just getting organization down first)
+-- RAP209
 
 ### Part 2: Catching the Ball and Repeating
 

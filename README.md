@@ -118,12 +118,30 @@ include where you may have struggled and SPECIFIC DIMENSIONAL limitations. Justi
 - Is there a script for this? (KSG84 once you comment your code or like label anything ever I can write this)
 
 Why this was necessary here
+The best way to catch the ball would be to turn the basket towards the direction that the ball would travel in. That way, we are able to catch the ball traveling in flatter trajectories rather than just high-arching ones if we only kept the basket pointing straight up. It allows us to directly calculate the required pose of the basket and capture the general trajectory of the ball and place the robot and angle the basket in roughly the right area for interception, before making more fine adjustments later.
 
 How we chose to tackle this problem here. Also like in a physics lab report from freshman year show all of your equations used to get to where you got.
+0. Set Franka to elbow-down Configuration
+The Franka is predefined to be in an elbow-up configuration. For our robot catcher to work, the basket needs to be pointing in the upper half of the z-plane, requiring a switch from elbow-up to elbow-down configuration. The first step is simply to flip the orientation of the end effector by multiplying the current pose matrix of the Franka by a 180 degree rotation to have the end effector pointing upwards for the entirety of the simulation.
 
+1. Find z'-axis pointing basket towards the ball
+To orient the center of the basket's opening to the center of the ball, we can simply find the distance between the two by subtracting their position vectors. This gives a vector that points directly from the basket's center towards the ball. Once we normalize this vector by dividing it by its magnitude, we are able to define a new z'-axis of the basket that is aligned with the ball.
 
-##### Limitatoins
+2. Find the x'-axis
+Now that we have a newly defined z'-axis for the basket in terms of where the ball is, the next step is to define the other two axes. We know all three axes are perpendicular to each other, so we simply take the cross product of strategically chosen vectors to find these perpendicular vectors. If we take the z vector relative to the world frame, u = <0, 0, 1>, we can take the cross product of this vector with our determined z' vector to find the perpendicular x'-axis of the basket. We can use this definition of u because the cross product will always return a perpendicular vector as long as two vectors are not parallel, and it is not possible for our z' vector to be parallel because that would mean there is no x or y motion, only z, which is false because we are launching a ball towards the Franka. Thus, normalizing the cross product of u and z' will give us our x'-vector.
+
+3. Find the y'-axis
+Lastly, we need to find the third and final axis of the basket: the y'-axis. To do this, we simply just need to take the cross product of z' and x'. We do not need to normalize because they are already unit vectors and thus their cross product will also be a unit vector.
+
+4. Put into a 3x4 Pose Matrix
+Now that we have all the x', y', and z' axes defined, as well as the position of the target object, we can create a 3x4 matrix representing the orientation we need to angle the basket in the correct way. Each column of the matrix represents the x', y', and z' vectors and the last column is the x, y, and z coordinates of the ball.
+
+5. Transform into a 1x7 array for sim.setObjectPose()
+The command sim.setObjectPose() takes a 1D array of the object's x, y, z positions and 4 quaternion angles that represent the orientation of the object. We can transform the 3x4 pose matrix from step 4 into a 1D array of these 7 values by using the function sim.matrixToPose(). Since we only want to orient the angle of the robot, we reset the x, y, and z position to be the current position of the tip of the robot received from sim.getObjectPosition(tip) in the world frame, so that we are able to rotate the basket towards the ball while keeping the position in the same place.
+
+##### Limitations
 Here, does this get stuck in singularity? Give us less reach on the robot? Or are there no limitations truly with this configuration and we're golden.
+
 
 #### Inverse Kinematics (KSG84)
 - [Inverse Kinematics Solver](IK_solver.ttt)

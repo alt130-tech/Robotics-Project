@@ -111,17 +111,36 @@ f_x & 0 & C_x \\
 \end{bmatrix}
 $$
 
+Lastly, we can directly pull the transformation matrices between each camera and the world-frame (${}^{\text{world}}T_{\text{cam}}$) using the function 'sim.getObjectMatrix.' Notably, specifically the rotation matrix (${}^{\text{world}}R_{\text{cam}}$) within this transformation is saved for later usage, which is the upper-left 3x3 portion of ${}^{\text{world}}T_{\text{cam}}$.
+
 *Estimating the Position of the Ball*
   
   Within computer_vision.py, during each cycle of the main loop, the following actions are performed in order:
 - Pull the images from each camera and reformat the data (using 'get_camera_image' function)
 - Threshold the images on the color red (using 'threshold_RGB' function in my_functions.py')
-- If there is any red, compute the centroid of red pixels in each image (using 'get_pixel_centroid' function in my_functions.py')
-- If a red centroid exists in both camera frames, for each image, calculate the direction of a ray passing from the camera origin through the position of the object via:
+- If there is any red, compute the centroid. ($c_x, c_y$) of red pixels in each image (using 'get_pixel_centroid' function in my_functions.py')
+- If a red centroid exists in both camera frames: for each image, calculate the direction ($\vec{d}_{\text{cam}}$) of a ray passing from the camera origin through the position of the object via:
 
-$$\vec{d_i} = K^{-1}\vec{c}$$
+$$
+\vec{d}_{\text{cam}} = K^{-1}
+\begin{pmatrix} 
+c_x \\ 
+c_y \\ 
+1 
+\end{pmatrix}
+$$
 
-Over time, a main loop in computer_vision.py will pull the images from each cam
+  Then rotate each to obtain the direction in world-frame:
+
+$$ \vec{d} = {}^{\text{world}}R_{\text{cam}} \vec{d}_{\text{cam}} $$
+
+Using the known position of each camera, and the two direction vectors associated with each cameras image of the ball, 'position_best_guess' from my_functions.py is ran. Ideally, the two rays should intersect at the position of the ball, but computationally this is not helpful. Instead, 'position_best_guess' parameterizes the two rays (from cam-origins through the ball), and minimizes a distance function across the rays to find the point closest to intersection. This produces two position guesses of the ball. These are averaged to produce an estimate of the 3D position of the ball in world-frame. 
+
+This section of the code will store the calculated positions of the ball and the simulation times in a list that lives outside of the loop for usage later.
+
+*Estimating the Trajectory of the Ball*
+
+Once a time
   
 What it does and how it does it? -- why the .5 m off the ground and how this translates to tracking the ball. Here is where you should name drop functions pulled from my_functions.py and link that file when you talk about it. 
 

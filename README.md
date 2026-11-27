@@ -64,9 +64,9 @@ Within each of these sections there were many different files and steps necessar
 flowchart TB
     subgraph PART1 [Part 1: Launch and Track]
         direction LR
-        L[Ball Launch Script<br/>Lua] -->|initial velocity vx, vy, vz| P[CoppeliaSim Physics Engine]
+        L[Ball Launch Script<br/>Lua] -->|initial velocity vx, vy, vz| P[CoppeliaSim Simulator]
         P -->|ball in flight| CAM[Vision Sensors XY and XZ]
-        CAM -->|RGB images via ZMQ Remote API| SEG[Color Segmentation and Centroid<br/>my_functions.py]
+        CAM -->|RGB images in Python| SEG[RGB differentiation and Centroid<br/>my_functions.py]
         SEG -->|pixel centroid u, v per camera| RAY[Back-projection<br/>K inverse and camera rotation R]
         RAY -->|two world-frame rays: origin + direction| TRI[Stereo Triangulation<br/>position_best_guess]
         TRI -->|3D ball position + timestamp| PRED[Ballistic Fit and Catch-Point Prediction<br/>trajectory_calc, guess_catchPosition]

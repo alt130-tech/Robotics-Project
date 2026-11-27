@@ -117,10 +117,12 @@ include where you may have struggled and SPECIFIC DIMENSIONAL limitations. Justi
 #### Orientation Angle 
 - Is there a script for this? (KSG84 once you comment your code or like label anything ever I can write this)
 
-Why this was necessary here
+Why this was necessary here?
+
 The best way to catch the ball would be to turn the basket towards the direction that the ball would travel in. That way, we are able to catch the ball traveling in flatter trajectories rather than just high-arching ones if we only kept the basket pointing straight up. It allows us to directly calculate the required pose of the basket and capture the general trajectory of the ball and place the robot and angle the basket in roughly the right area for interception, before making more fine adjustments later.
 
 How we chose to tackle this problem here. Also like in a physics lab report from freshman year show all of your equations used to get to where you got.
+
 0. Set Franka to elbow-down Configuration
 The Franka is predefined to be in an elbow-up configuration. For our robot catcher to work, the basket needs to be pointing in the upper half of the z-plane, requiring a switch from elbow-up to elbow-down configuration. The first step is simply to flip the orientation of the end effector by multiplying the current pose matrix of the Franka by a 180 degree rotation to have the end effector pointing upwards for the entirety of the simulation.
 

@@ -51,6 +51,54 @@ The launch parameters can be changed live to show both the system's capabilities
 ---
 
 ## Approach
+
+With the task laid out before us, we split this into two separate sections:
+1. Launching and Tracking the Ball
+2. Catching and Repeating the Motion
+
+Within each of these sections there were many different files and steps necessary to ensure that they would work not only individually, but as kne homogenous project.
+
+### Part 1: Launch and Track
+
+#### Launching the Ball
+- [Original Ball Launching Script](Ball_Launch_Code)
+
+What it does and how it does it (alt130)
+
+#### Tracking the Ball
+- [Original Computer Vision Ball Tracking](computer_vision.py)
+
+What it does and how it does it -- RAP209 (don't fill in or edit yet please, I will do more just getting organization down first)
+
+### Part 2: Catching the Ball and Repeating
+
+#### Designing and Attaching the Basket
+- ADD SOLIDWORKS FILE HERE
+
+talk about how you designed it and why you designed it that way here (HMN39)
+
+talk about how you went about attaching the basket to the end effector here (HMN39)
+
+##### Limitations
+include where you may have struggled and SPECIFIC DIMENSIONAL limitations. Justification for why we went with the size basket we went with (HMN39)
+
+#### Orientation Angle 
+- Is there a script for this? (KSG84 once you comment your code or like label anything ever I can write this)
+
+Why this was necessary here
+
+How we chose to tackle this problem here
+
+##### Limitatoins
+Here, does this get stuck in singularity? Give us less reach on the robot? Or are there no limitations truly with this configuration and we're golden.
+
+#### Inverse Kinematics
+- [Inverse Kinematics Solver](IK_solver.ttt)
+
+
+
+
+
 To earn **5/5 on Integration of Topics & Technical Complexity**, this architecture connects three core **ECSE 373** concepts with two external robotics upgrades (stereo ray-intersection and velocity-aligned catching on a 7-DOF redundant manipulator):
 
 ```text

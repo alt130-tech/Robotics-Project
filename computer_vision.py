@@ -7,6 +7,8 @@ import scipy.linalg as linalg
 
 # What height we want to catch at
 catch_height = .4
+# How long to wait after a ball launch before resetting data for the next one (in seconds)
+wait_time = 2
 
 # These parameters were pulled from previous assignment, may not be relevant
 f = 0.020 # focal length in meters
@@ -157,8 +159,11 @@ def main():
     # Need times for trajectory calculations
     simulation_times = []
     
-    #Only want the Franka to move once per launch
+    # Only want the Franka to move once per launch
     has_moved = 0
+    
+    # dummy reference time so it doesn't reset before it starts
+    ref_time = 100
     
     #two different cams for 3D location!
     imageXY = get_camera_image(sim, cameraXY_handle)
@@ -198,17 +203,19 @@ def main():
     for axis in axes:
       axis.axis("off")
 
-    #live updates to the tracking and plotting
+    #live updates and monitoring for everything starts here
     try:
       
       while plt.fignum_exists(figure.number):
         
-        # If the simulation was restarted, clear the data
+        # If the simulation was restarted or it's been sufficiently long enough, clear the data!
         if len(simulation_times) > 0:
-          if simulation_times[-1] > sim.getSimulationTime():
+          if (simulation_times[-1] > sim.getSimulationTime()) or (sim.getSimulationTime() - ref_time) >= wait_time:
+            ref_time = sim.getSimulationTime()
             has_moved = 0
             simulation_times = []
             ball_positions = []
+            target_position = None
         
         imageXY = get_camera_image(sim, cameraXY_handle)
         imageXZ = get_camera_image(sim, cameraXZ_handle)
@@ -274,6 +281,10 @@ def main():
               #Trigger the Franka to move, update has_moved so it doesn't move again
               sim.setInt32Signal('move', 1)
               has_moved = 1
+              
+              #begin the timer until data reset for next launch
+              ref_time = sim.getSimulationTime()
+              
               
               #print for testing
               print(target_position, target_t)

@@ -5,6 +5,9 @@ import my_functions as func
 import ecse373_vision_utils as utils
 import scipy.linalg as linalg
 
+# What height we want to catch at
+catch_height = .4
+
 # These parameters were pulled from previous assignment, may not be relevant
 f = 0.020 # focal length in meters
 pixels_per_inch = 560.0165995731867 
@@ -14,6 +17,9 @@ client = zmq.RemoteAPIClient()
 sim = client.getObject('sim')
 cameraXY_handle = sim.getObject("/Vision_sensorXY")
 cameraXZ_handle = sim.getObject("/Vision_sensorXZ")
+# Dummy for visual testing
+dummy_handle = sim.getObject("/dummy")
+dummy_handle2 = sim.getObject("/dummy2")
 
 # Pull perspective camera parameters (should be the same for both cameras)
 # Resolutions
@@ -101,7 +107,7 @@ def trajectory_calc(positions, times):
     vy = (positions[1][1] - p0[1]) / dt
     
     # Account for gravity in z direction
-    vz = (positions[1][2] - p0[2] - .5 * gravity * (times[1]**2 - t0**2))/ dt
+    vz = (positions[1][2] - p0[2] - .5 * gravity * dt**2) / dt
     
     # The three vector coefficients
     c = np.array(p0)
@@ -120,11 +126,17 @@ def guess_catchPosition(coeffs, target_height, t0):
     # Solving for when it's at the target_height
     cz = coeffs[2][2] - target_height
     
-    # Quadratic formula! Specifically want the larger root.
-    target_t = (-bz + np.sqrt(bz**2 - 4*az*cz))/(2*az)
+    determinant = bz**2 - 2*az*cz
     
-    # Plug back in for the position
-    target_pos = coeffs[2] + coeffs[1] * target_t + 0.5*coeffs[0] * target_t**2
+    # if the ball doesn't get launched high enough, may have no real solution
+    if determinant >= 0:
+      # Quadratic formula! Specifically want the larger root.
+      target_t = (-bz - np.sqrt(determinant)) / az
+      # Plug back in for the position
+      target_pos = coeffs[2] + coeffs[1] * target_t + 0.5*coeffs[0] * target_t**2
+    else: 
+      target_t = None
+      target_pos = None
     
     # Add back t0 for the actual simulation time
     return target_pos, (target_t + t0)
@@ -144,6 +156,9 @@ def main():
     ball_positions = []
     # Need times for trajectory calculations
     simulation_times = []
+    
+    #Only want the Franka to move once per launch
+    has_moved = 0
     
     #two different cams for 3D location!
     imageXY = get_camera_image(sim, cameraXY_handle)
@@ -173,9 +188,9 @@ def main():
     centroidXZ_artist, = axes[1].plot([], [], "x", color="yellow", markersize=12, markeredgewidth=2)
     
     if centroidXY is not None:
-      centroidXY_artist.set_data([centroidXY[0]], [centroidXY[1]])
+        centroidXY_artist.set_data([centroidXY[0]], [centroidXY[1]])
     if centroidXZ is not None:
-      centroidXZ_artist.set_data([centroidXZ[0]], [centroidXZ[1]])
+        centroidXZ_artist.set_data([centroidXZ[0]], [centroidXZ[1]])
     
     # Titles & axis off
     axes[0].set_title("Vision_sensorXY")
@@ -185,7 +200,16 @@ def main():
 
     #live updates to the tracking and plotting
     try:
+      
       while plt.fignum_exists(figure.number):
+        
+        # If the simulation was restarted, clear the data
+        if len(simulation_times) > 0:
+          if simulation_times[-1] > sim.getSimulationTime():
+            has_moved = 0
+            simulation_times = []
+            ball_positions = []
+        
         imageXY = get_camera_image(sim, cameraXY_handle)
         imageXZ = get_camera_image(sim, cameraXZ_handle)
         actual_position = sim.getObjectPosition(ball_handle, -1)
@@ -227,17 +251,32 @@ def main():
             # Try to find the point of intersection of these two rays in the world frame
             position_ball = func.position_best_guess(np.array(cameraXY_pos), dXY_world, np.array(cameraXZ_pos), dXZ_world)
             
-            # Update the running data lists 
-            simulation_times.append(sim.getSimulationTime())
+            # Update the running data  
             ball_positions.append(position_ball)
+            simulation_times.append(sim.getSimulationTime())
             
             #print(f"Ball position: {position_ball}", flush=True)
             #print(f"Actual ball position: {actual_position}", flush=True)
             
         if len(ball_positions) >= 2:
+            # Find parabolic paramaterization
             coeffs, t0 = trajectory_calc(ball_positions, simulation_times)
-            target_position, target_t = guess_catchPosition(coeffs, .5, t0)
-            print(target_position, target_t)
+            
+            # Find catch position, and slightly before for pose purposes
+            target_position, target_t = guess_catchPosition(coeffs, catch_height, t0)
+            target_position2, target_t2 = guess_catchPosition(coeffs, catch_height + .2, t0)
+            
+            if target_position is not None and has_moved == 0:
+              #Set both dummys to the right positions
+              sim.setObjectPosition(dummy_handle, target_position.tolist(), -1)
+              sim.setObjectPosition(dummy_handle2, target_position2.tolist(), -1)
+              
+              #Trigger the Franka to move, update has_moved so it doesn't move again
+              sim.setInt32Signal('move', 1)
+              has_moved = 1
+              
+              #print for testing
+              print(target_position, target_t)
 
         figure.canvas.draw_idle()
         plt.pause(0.03)

@@ -9,10 +9,10 @@
 - Responsible for collaborating with Krish to ensure that his tracking/predictive code can actually feed Krish's part useable information
 
 **Hoang:**
-- Responsible for creating the basket in solidWorks for the balls to land in
-- Responsible for connecting the basket to the end effector so as to not interfere with the robot's motion
-- Responsible for placing a camera in the basket/above the basket (for what? HMN39)
-- Responsible for collaborating with Alex to establish when the ball collides with the basket and will be considered caught
+- Responsible for 3D-modeling the basket in OnShape for the flying ball to be caught and land in
+- Responsible for connecting the basket to the end effector of Franka robot and configure to basket to follow the robot's orientations, and making the robot not interfering with the robot's motion
+- Responsible for placing a camera in the basket in order to track the ball position relative to the basket (FILL IN MORE - REMINDER)
+- Responsible for collaborating with Alex to establish when the ball collides with the basket and will be considered caught inside
 
 **Krish:**
 - Responsible for orienting the end effector so that the basket is always up-right so the ball can be caught if thrown within the vicinty of the basket

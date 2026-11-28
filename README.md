@@ -81,7 +81,7 @@ What it does and how it does it (alt130)
 #### Tracking the Ball
 - [Original Computer Vision Ball Tracking](computer_vision.py)
 
-The general method of tracking the ball has two main steps: 
+The general method of tracking the ball has three main steps: 
 1. Use two perspective cameras to estimate the 3D world-position of the ball in real time.
 2. Using multiple measurements of position over time, estimate the trajectory of the ball and choose a catch location to pass to robot control methods
 
@@ -142,10 +142,28 @@ This section of the code will store the calculated positions of the ball and the
 
 *Estimating the Trajectory of the Ball*
 
-With the assumption that gravity is the only force acting on the ball, once a time-series of two positions of the ball are calculated, the entire trajectory can be calculated. 
+With the assumption that gravity is the only force acting on the ball, once a time-series of two positions of the ball are calculated, the entire trajectory can be estimated. The first goal is a parameterization in the following form:
 
 $$ \vec{x}(t) = \vec{x}_0 + \vec{v}_0 t + \frac{\vec{g}}{2} t^2 $$
 
+The initial position is simply the first measurement in the time series, and gravity is known, so only the initial velocity must be calculated. Considering the deltas between these two positions ($\Delta x, \Delta y, \Delta z, \Delta t$), the initial x and y velocities are simple to calculate:
+
+$$ 
+\begin{align}
+v_{0_x} &= \frac{\Delta x}{\Delta t} \\
+v_{0_y} &= \frac{\Delta y}{\Delta t}
+\end{align}
+$$
+
+The initial z velocity can also be directly calculated by:
+
+$$ v_{0_z} = \frac{\Delta z + \frac{g\Delta t^2}{2}}{\Delta t} $$
+
+This completes the parabolic parameterization of the ball's trajectory. Given a target catch height $h$, now must simply solve the following system:
+
+$$ h\hat{z} = \vec{x}_0 + \vec{v}_0 t + \frac{\vec{g}}{2} t^2 $$
+
+If this system has a solution (if the ball ever reaches the target height), then we notably take the larger solution (later in time) in order to catch the ball on its descent. Passing this time value back into the parameterization outputs the target catch location in the world frame. 
 
 -- RAP209
 
@@ -228,6 +246,7 @@ What this does and why it is necessary. He said the other option was Alpha-beta 
 #### Limitations
 
 Where might this fail how might this not work?
+(rap209) -- If the estimated catch position is within the arm, it might tweak. 
 
 ## Results
 

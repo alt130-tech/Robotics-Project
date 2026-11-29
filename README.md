@@ -4,7 +4,7 @@
 
 **Reid:**
 - Responsible for working through camera-vision and mid flight ball positioning to feed predictive path planning and inform the inverse kinematics of the basket
-  - Camera-vision includes establishing camera locations and getting proper view of ball, calculating the centroid of the ball, using (kinematics?RAP209) to find position at .5 m off the ground
+  - Camera-vision includes establishing camera locations and getting proper view of ball, calculating the centroid of the ball, using kinematics and estimation to find position at .5 m off the ground
 - Responsible for collaborating with Alex to use her ball launching code and establised scene to adapt his camera vision and tracking code so that they work together in Lua and Python
 - Responsible for collaborating with Krish to ensure that his tracking/predictive code can actually feed Krish's part useable information
 
@@ -16,7 +16,7 @@
 
 **Krish:**
 - Responsible for orienting the end effector so that the basket is always up-right so the ball can be caught if thrown within the vicinty of the basket
-- Responsible for working through the inverse kinematics required to position the robot where it needs to be according to predictive path planning (does this sound right? KSG84)
+- Responsible for working through the inverse kinematics required to position the robot where it needs to be according to predictive path planning 
 - Responible for collaborating with Reid to take the information that Reid gathers about the position of the ball to move the basket to where the ball will land
 
 **Alex:**
@@ -76,7 +76,15 @@ flowchart TB
 #### Launching the Ball
 - [Original Ball Launching Script](Ball_Launch_Code)
 
-What it does and how it does it (alt130)
+The goal of this portion was to establish a ball that will launch repeatedly and semi-randomly so that the Franka will have to move to the where the ball will end up in order to catch the ball. 
+
+*Initialization*
+
+  Within the simulation scene, there is a fully red (0,0,255) ball placed at the edge of the scene aligned with the robot when 'facing' the x direction. 
+
+*Semi-Randomization*
+
+  The ball must be launched semi-randomly so that it's orginial trajectory still lies within the range of the Franka's arm and angle abilities. After observation these limits
 
 #### Tracking the Ball
 - [Original Computer Vision Ball Tracking](computer_vision.py)

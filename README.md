@@ -150,10 +150,10 @@ Lastly, we can directly pull the transformation matrices between each camera and
 - Pull the images from each camera and reformat the data (using 'get_camera_image' function)
 - Threshold the images on the color red (using 'threshold_RGB' function in my_functions.py')
 - If there is any red, compute the centroid. ($c_x, c_y$) of red pixels in each image (using 'get_pixel_centroid' function in my_functions.py')
-- If a red centroid exists in both camera frames: for each image, calculate the direction ($\vec{d}_{\text{cam}}$) of a ray passing from the camera origin through the position of the object via:
+- If a red centroid exists in both camera frames: for each image, calculate the direction (${}^{\text{cam}}\vec{d}$) of a ray passing from the camera origin through the position of the object via:
 
 $$
-\vec{d}_{\text{cam}} = K^{-1}
+{}^{\text{cam}}\vec{d} = K^{-1}
 \begin{pmatrix} 
 c_x \\ 
 c_y \\ 
@@ -163,7 +163,7 @@ $$
 
   Then rotate each to obtain the direction in world-frame:
 
-$$ \vec{d} = {}^{\text{world}}R_{\text{cam}} \vec{d}_{\text{cam}} $$
+$$ \vec{d} = {}^{\text{world}}R_{\text{cam}} {}^{\text{cam}}\vec{d} $$
 
 Using the known position of each camera, and the two direction vectors associated with each cameras image of the ball, 'position_best_guess' from my_functions.py is ran. Ideally, the two rays should intersect at the position of the ball, but computationally this is not helpful. Instead, 'position_best_guess' parameterizes the two rays (from cam-origins through the ball), and minimizes a distance function across the rays to find the point closest to intersection. This produces two position guesses of the ball. These are averaged to produce an estimate of the 3D position of the ball in world-frame. 
 

@@ -29,7 +29,7 @@
 ### Motivation
 This project was chosen for it's integration of multiple topics from our class. For a robotic system to catch a randomly moving object there are a lot of things that must happen in order for this complex task to succeed. The system must be able to first percieve the ball, then it must be able to predict its motion from noisy measurments, and then move to the right location before the ball gets there - all of this must happen in under a couple seconds. An error in any of these areas could cause the robot to miss catching the ball.
 
-Using an integration of concepts that we learned in ECSE 373we will successfully complete this task.
+Using an integration of concepts that we learned in ECSE 373 we will successfully complete this task.
 | Course Concept | How We Use It | Where We Use It | 
 |---|---|---|
 | **Computer vision and camera models** | RGB color detection and differentiation, pixel centroid detection, and the pinhole matrix built from each camera's field of view and resolution | [Computer Vision](computer_vision.py) |
@@ -56,7 +56,7 @@ With the task laid out before us, we split this into two separate sections:
 1. Launching and Tracking the Ball
 2. Catching and Repeating the Motion
 
-Within each of these sections there were many different files and steps necessary to ensure that they would work not only individually, but as kne homogenous project.
+Within each of these sections there were many different files and steps necessary to ensure that they would work not only individually, but as one homogenous project.
 
 ### Part 1: Launch and Track
 

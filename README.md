@@ -37,7 +37,7 @@ Using an integration of concepts that we learned in ECSE 373 we will successfull
 | **Inverse kinematics** | Solving for a 7-joint configuration that reaches a full 6-DOF target pose using `simIK` | [Inverse Kinematic Solver](IK_solver.ttt) |
 | **Trajectory generation** | Velocity-, acceleration- and jerk-limited joint motion using `sim.moveToConfig` | [Inverse Kinematic Solver](IK_solver.ttt) |
 
-However, we also go beyond the scope of what we learned to integrate in ECSE 373 by utilizing proportioncal control. After the arm reaches the predicted catch point, a proportional controller keeps nudging the basket toward the latest ball estimate. This corrects prediction errors and sensor noise so the ball lands in the center of the basket. We also are utilizing stereo triangulation by using two overlapping camera rays to track the ball's constantly changing depth.
+However, we also go beyond the scope of what we learned to integrate in ECSE 373 by utilizing proportional control. After the arm reaches the predicted catch point, a proportional controller keeps nudging the basket toward the latest ball estimate. This corrects prediction errors and sensor noise so the ball lands in the center of the basket. We also are utilizing stereo triangulation by using two overlapping camera rays to track the ball's constantly changing depth.
 
 Our final demo is a real-time CoppeliaSim simulation in which:
  

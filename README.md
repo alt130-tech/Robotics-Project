@@ -100,9 +100,12 @@ The goal of this portion was to establish a ball that will launch repeatedly and
 
 - Jitter: The jitter added is to simulate a random wind force. At everytime step (dt = 10 ms) there is a force applied ($$.3 \frac{m^2}{s}$$) which is about 3% of gravity and it lasts for about .3 seconds so over a flight it can move the ball anywhere from 15 to 35 centimeters off of it's calcualted landing location. This jitte ris important because it simulates what may occur in real-life and it challenges the computer vision and proportional control to truly contribute to the robot's final end effector location.
 
-*Failure Cases and Overall Limitations*
+*Failure Cases and Overall Experimental Limitations*
 
-  In 100 times running the calculations and taking into account random noise and jitter values effect on end-position 
+- In 100 times running the calculations and taking into account random noise and jitter values effect on end-position there were 2 times the ball ended up outside of the reach of the Fanka. This gives a 2% error rate where the ball will be launched with all of these precautions in place and still not be able to be caught.
+
+- In another 100 times running the calculations and taking into account random noise and jitter values effect on end-position there were 9 times where the ball ended up at a distance greater than 80% of the arm's reach. This doesn't necessarily mean that the ball is impossible to catch but because the radius and height maxes are set individually it could indicate that the shoulder will enter a singularity trying to catch these balls.
+  
   
 
 

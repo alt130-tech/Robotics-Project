@@ -96,6 +96,13 @@ The goal of this portion was to establish a ball that will launch repeatedly and
 
 *Added Noise & Jitter*
 
+- Noise: The noise was put on the ball's velocity. It was set to give a 3% standard deviation. This is so that 99.7% of launches are within $$\pm 9$$% of their planned speed from the above random launch. This standard distribution was used instead of a flat one to ensure that small errors occur more often than large errors but large errors are still possible. This is to help simulate the typical behavior of a real-life ball launch/pitch machine. From the noise alone this ensures the ball will fall 10-40 cm off of it's calculated end poistion. This is to give the proportional control a reason for being.
+
+- Jitter: The jitter added is to simulate a random wind force. At everytime step (dt = 10 ms) there is a force applied ($$.3 \frac{m^2}{s}$$) which is about 3% of gravity and it lasts for about .3 seconds so over a flight it can move the ball anywhere from 15 to 35 centimeters off of it's calcualted landing location. This jitte ris important because it simulates what may occur in real-life and it challenges the computer vision and proportional control to truly contribute to the robot's final end effector location.
+
+*Failure Cases and Overall Limitations*
+
+  In 100 times running the calculations and taking into account random noise and jitter values effect on end-position 
   
 
 

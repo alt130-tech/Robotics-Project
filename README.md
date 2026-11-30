@@ -235,16 +235,12 @@ In order to catch a ball that is launched you need to know where the robot shoul
   
 
 #### Position IK
-To solve for the position IK, we place a dummy object at the predicted interception spot of the ball and the basket. Once we can then use the sim.getObjectPosition() function for the dummy to get the interception position into coordinates that the Franka will be able to understand. We then set the position of the target interception point in the IK world 
+To solve for the position IK, we place a dummy object at the predicted interception spot of the ball and the basket. Once we can then use the sim.getObjectPosition() function for the dummy to get the interception position into a form that the Franka will be able to understand. We then set the position of the target interception point in the IK world so the Franka can see it and in the real world so we can see it in real time. Then we ask for the Franka to find a valid configuration of joint movements to be able to reach the target destination and then execute it once a valid route has been found. 
 
-
-
+## INSERT CODE BLOCK HERE
 
 ##### Limitations
-
-Where does this robot get stuck? does it?  how fast can the joints move, did we have to slow the ball down or increase it's arc to give the robot more time to adjust?
-
-super important here, we need data and some charts/graphics. Chua has emphasized the importance of figures in this markdown and in our presentation. Even if the figures are fake let's produce one and talk with confidence.
+There are several limitations to implementing the IK solver in this manner. For one, the Franka's range of motion constrains the possible catchable balls to within a region of roughly 0.855m away from the center of the base. Thus, if a ball is predicted to land outside of this range, Franka will not be able to produce a valid configuration to get to the ball. Another issue is that we need to take into account where the Franka will intercept the ball. If the ball is constrained to land within a region the Franka could reasonably get to, there are still many different points on the ball's trajectory that the Franka could still intercept it. Thus, we hardcoded a height level that the Franka will only catch the ball at once it reaches the plane to simplify using the IK solver as much as possible. A further limitation is just how fast we are able to physically move the Franka to the target position. Setting the joint speeds, accelerations, and jerks are all very tricky and need to be very fast in order to catch the ball within a second of it being launched and some of that time being used to first calculate its trajectory. Thus, the speeds set in order for the Franka to be able to catch the ball in this simulation may not accurately represent what is possible in the real world outside of simulation. 
 
 #### Orientation Angle IK
 The best way to catch the ball would be to rotate the basket towards the direction that the ball would travel in. That way, we are able to catch the ball traveling in flatter trajectories rather than just high-arching ones if we only kept the basket pointing straight up. It allows us to directly calculate the required pose of the basket and capture the general trajectory of the ball to place the robot and angle the basket in roughly the right area for interception, before making more fine adjustments later through a proportional controller.

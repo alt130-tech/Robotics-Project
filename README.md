@@ -214,7 +214,7 @@ flowchart TB
 ```
 
 #### Designing and Attaching the Basket
-- [[Basket Model](Hoang Folder/Basket_Model.stl)](https://github.com/alt130-tech/Robotics-Project/blob/b7a9152b881c1796d69e583fe689c25f2a8d5b2f/Hoang%20Folder/Basket_Model.stl)
+- [Basket Model](https://github.com/alt130-tech/Robotics-Project/blob/b7a9152b881c1796d69e583fe689c25f2a8d5b2f/Hoang%20Folder/Basket_Model.stl)
 
 <img width="665" height="572" alt="image" src="https://github.com/user-attachments/assets/c539fbde-de99-4c68-9f3b-b72f74946089" />
 

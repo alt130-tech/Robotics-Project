@@ -11,8 +11,8 @@
 **Hoang:**
 - Responsible for 3D-modeling the basket in OnShape for the flying ball to be caught and land in
 - Responsible for connecting the basket to the end effector of Franka robot and configure to basket to follow the robot's orientations, and making the robot not interfering with the robot's motion
-- Responsible for placing a camera in the basket in order to track the ball position relative to the basket, potentially configure the robot position to match up with the ball **(CHECK IF TRUE AGAIN - HMN39)**
-- Responsible for collaborating with Alex to establish when the ball collides with the basket and will be considered caught inside
+- Responsible for placing a vision sensor in the basket (tip of Franka arm) in order to track the ball position relative to the basket, calculating the ball's camera and world coordinates.
+- Responsible for collaborating with Alex to establish when the ball collides with the basket and will be considered caught inside.
 
 **Krish:**
 - Responsible for orienting the end effector so that the basket is always up-right so the ball can be caught if thrown within the vicinty of the basket
@@ -214,14 +214,17 @@ flowchart TB
 ```
 
 #### Designing and Attaching the Basket
-- ADD SOLIDWORKS FILE HERE
+- [Basket Model](Hoang Folder/Basket_Model.stl)
+<img width="665" height="572" alt="image" src="https://github.com/user-attachments/assets/c539fbde-de99-4c68-9f3b-b72f74946089" />
 
-talk about how you designed it and why you designed it that way here (HMN39)
+The basket is designed as a tall tube with a same diameter of the Franka's end-effector arm's diameter in order to easily attach it with the robotic arm without looking to jarring. For the basket part that actually will catch and contains the flying ball, it is designed with a hexagonal shape in 2D space and extended it with a hollow interior in 3D space such as the image above. This shape is mostly for helping the ball to be stable inside of the basket, and the part itself is large enough in order to account for the errors of the ball calculation, while not too large that it could significantly affects the movement of the Franka robotic arm.
 
-talk about how you went about attaching the basket to the end effector here (HMN39)
+To attach it to the end-effector, we first made the basket alongside with a camera attached to it become a child component of the tip of the Franka's arm, and after the which, we moved the basket close to the robotic arm and inch it closer to the cylindrical shape to make it "attach" the robotic arm. But due to the basket itself is collidable, we made it just slightly hovering over it with a very small gap in order to emulate as if it is a part of the robotic arm.
 
 ##### Limitations
-include where you may have struggled and SPECIFIC DIMENSIONAL limitations. Justification for why we went with the size basket we went with (HMN39)
+Due to CoppeliaSim being not consistent and gimmicky while importing the 3D-designed .stl file into the scene itself, it is quite hard to match the basket size with the robotic arm initially by changing up the 3D design file itself on OnShape, so the scaling object function in CoppeliaSim must be used in order to match the basket size with the robot arm size.
+
+The basket itself must be large enough for it to comfortably catch the ball, meaning that the margin of error to catch the ball from the calculations is high enough where Franka doesn't have to be high precise in its movements. But the basket also has to be small enough where it doesn't significantly interferes with the robot arm's movement, as the basket itself is a collidable object.
 
 #### Inverse Kinematics (KSG84)
 - [Inverse Kinematics Solver](IK_solver.ttt)

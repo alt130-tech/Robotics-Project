@@ -251,7 +251,10 @@ The best way to catch the ball would be to rotate the basket towards the directi
 
 To solve for the orientation angle, we first have to initialize Franka into an elbow-down configuration so the basket is pointing up. Its default position is elbow up, thus to change this, I hardcode a home configuration for Franka at the pose
 
-$$ {0.0, 0.45, 0.0, -1.85, 0.0, 2.25, 0.0} $$, 
+
+$$
+\begin{bmatrix} 0.0 & 0.45 & 0.0 & -1.85 & 0.0 & 2.25 & 0.0 \end{bmatrix}\
+$$
 
 and then looped through each of the 7 joints to set their new positions in regards to the new home configuration. 
 
@@ -262,7 +265,7 @@ The next step is to point the vertical axis, z', of the basket towards the cente
 
 Now that we have the z' axis defined, the next step is to find the other two remaining axes to define the orientation of the basket. We know that because all 3 axes are perpendicular to each other, all we need to do is find the cross product of strategically chosen vectors to find the x' and y' axes. If we take the z vector from the world frame and initialize it as
 
-$$ u = <0, 0, 1> $$,
+$u = \langle 0, 0, 1 \rangle$,
 
 then we can take the cross product of this vector and the z' vector from the basket to find a perpendicular vector in the x' direction. We can use this definition of u because the cross product will always return a perpendicular vector as long as two vectors are not parallel, and it is not possible for our z' vector to be parallel because that would mean there is no x or y motion, only z, which is false because we are launching a ball towards the Franka with xy movement. Thus, normalizing the cross product of u and z' will give us our unit x'-vector.
 

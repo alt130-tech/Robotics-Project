@@ -168,7 +168,7 @@ $$ \vec{d} = {}^{\text{world}}R_{\text{cam}} {}^{\text{cam}}\vec{d} $$
 
 Using the known position of each camera, and the two direction vectors associated with each cameras image of the ball, 'position_best_guess' from my_functions.py is ran. Ideally, the two rays should intersect at the position of the ball, but computationally this is not helpful. Instead, 'position_best_guess' parameterizes the two rays (from cam-origins through the ball), and minimizes a distance function across the rays to find the point closest to intersection. This produces two position guesses of the ball. These are averaged to produce an estimate of the 3D position of the ball in world-frame. 
 
-![Position Estimation Diagram](perspective_image.png)
+![Position Estimation Diagram](ImagesInMD/perspective_image.png)
 
 This section of the code will store the calculated positions of the ball and the simulation times in a list that lives outside of the loop for usage later.
 
@@ -245,7 +245,7 @@ In order to catch a ball that is launched you need to know where the robot shoul
 #### Position IK
 To solve for the position IK, we place a dummy object at the predicted interception spot of the ball and the basket. Once we can then use the sim.getObjectPosition() function for the dummy to get the interception position into a form that the Franka will be able to understand. We then set the position of the target interception point in the IK world so the Franka can see it and in the real world so we can see it in real time. Then we ask for the Franka to find a valid configuration of joint movements to be able to reach the target destination and then execute it once a valid route has been found. 
 
-![IK Solver Code Block](CodeBlock.png)
+![IK Solver Code Block](ImagesInMD/CodeBlock.png)
 
 ##### Limitations
 There are several limitations to implementing the IK solver in this manner. For one, the Franka's range of motion constrains the possible catchable balls to within a region of roughly 0.855m away from the center of the base. Thus, if a ball is predicted to land outside of this range, Franka will not be able to produce a valid configuration to get to the ball. Another issue is that we need to take into account where the Franka will intercept the ball. If the ball is constrained to land within a region the Franka could reasonably get to, there are still many different points on the ball's trajectory that the Franka could still intercept it. Thus, we hardcoded a height level that the Franka will only catch the ball at once it reaches the plane to simplify using the IK solver as much as possible. A further limitation is just how fast we are able to physically move the Franka to the target position. Setting the joint speeds, accelerations, and jerks are all very tricky and need to be very fast in order to catch the ball within a second of it being launched and some of that time being used to first calculate its trajectory. Thus, the speeds set in order for the Franka to be able to catch the ball in this simulation may not accurately represent what is possible in the real world outside of simulation. 
@@ -450,11 +450,11 @@ To combat this, we tried to also modulate the step size and proportional constan
 
 When coming to test our final design we found it to have about a 65% accuracy rate when it came to perfect catches. In a series of 150 total catches, all with the same parameters, the Franka with the basket attached caught the ball 97 times. This is less accurate than we were pedicting and hoping for. The videos attached show the arm working for 80% of the small number if trials. It also demonstrates in the python output our real time collection of the centroid's changing position and trajectory caluclation compared to where it actually is. The CoppeliaSim output is the camera from within the basket tracking the ball's centroid location and what feeds our proportional control element. Though in separate videos the outputs are occuring at the same time in real life, just in different windows.
 
-![Catching the ball and Coppelia Data](SimulationVideo.mov)
 
-![Python Data](Actual-PredictedPositions.mov)
 
-![Distance Error Plot](DistanceErrorPlot.png)
+
+
+![Distance Error Plot](ImagesInMD/DistanceErrorPlot.png)
 
 Experimentation and Demo videos (Alex will fill in but after limitation sections are complete and we might have todo some of it together on Sunday night or something if the entire system isn't together by Saturday Night when im working on this)
 

@@ -263,8 +263,28 @@ and then looped through each of the 7 joints to set their new positions in regar
 
 The next step is to point the vertical axis, z', of the basket towards the center of the ball. In the elbow-down configuration, the z' axis is parallel to the z-axis of the world frame. To orient it towards the ball, we need to find a vector that points from the center of the basket to the center of the ball. We can do this by simply finding the distance between the two points and normalizing the resulting vector into a unit vector pointing in the direction we want:
 
-## INSERT P_ball - P_target EQUATION HERE
-## INSERT NORMALIZATION EQUATION HERE
+$$
+\begin{bmatrix}
+x_{target} \\
+y_{target} \\
+z_{target} 
+\end{bmatrix} -
+\begin{bmatrix}
+x_{basket} \\
+y_{basket} \\
+z_{basket}
+\end{bmatrix}
+\= 
+\begin{bmatrix}
+x_{dir}\\
+y_{dir} \\
+z_{dir}
+\end{bmatrix}
+$$
+
+$$
+\vec{\lambda_z} \= \frac{\begin{bmatrix} x_{dir} & y_{dir} & z_{dir} \end{bmatrix}^T}{||\begin{bmatrix} x_{dir} & y_{dir} & z_{dir} \end{bmatrix}||}
+$$
 
 Now that we have the z' axis defined, the next step is to find the other two remaining axes to define the orientation of the basket. We know that because all 3 axes are perpendicular to each other, all we need to do is find the cross product of strategically chosen vectors to find the x' and y' axes. If we take the z vector from the world frame and initialize it as
 

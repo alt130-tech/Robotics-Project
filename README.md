@@ -232,7 +232,7 @@ flowchart TB
 
 | Parameter | Value |
 |---|---|
-| Tube outer diameter | [30 mm] (matches the Franka flange/end-effector) |
+| Tube outer diameter | [30 mm] (matches the Franka end-effector) |
 | Hexagon width (flat-to-flat) | [85 mm] |
 | Basket depth | [24 mm] |
 | Wall thickness | [4.25 mm] |
@@ -241,7 +241,9 @@ flowchart TB
 
 In our CoppeliaSim scene, the basket is set as a respondable and dynamic object. It is kept respondable in order for the ball itself to actually land inside of the basket and not clip through it. In addition, we have also make a small and insignficant gap between the basket bottom and the robot arm itself in order to avoid the basket colliding with Franka's own links.
 
-The basket is designed as a tall tube with a same diameter of the Franka's end-effector arm's diameter in order to easily attach it with the robotic arm without looking to jarring. For the basket part that actually will catch and contains the flying ball, it is designed with a hexagonal shape in 2D space and extended it with a hollow interior in 3D space such as the image above. This shape is mostly for helping the ball to be stable inside of the basket, and the part itself is large enough in order to account for the errors of the ball calculation, while not too large that it could significantly affects the movement of the Franka robotic arm.
+*Overall Design*
+
+The basket is designed as a short nudge tube with a same diameter of the Franka's end-effector arm's diameter in order to easily attach it with the robotic arm without looking too jarring. For the basket part that actually will catch and contains the flying ball, it is designed with a hexagonal shape in 2D space and extended it with a hollow interior in 3D space such as the image above. This shape is mostly for helping the ball to be stable inside of the basket, and the part itself is large enough in order to account for the errors of the ball calculation, while not too large that it could significantly affects the movement of the Franka robotic arm.
 
 To attach it to the end-effector, we first made the basket alongside with a camera attached to it become a child component of the tip of the Franka's arm, and after the which, we moved the basket close to the robotic arm and inch it closer to the cylindrical shape to make it "attach" the robotic arm. But due to the basket itself is collidable, we made it just slightly hovering over it with a very small gap in order to emulate as if it is a part of the robotic arm.
 
@@ -351,6 +353,17 @@ There are some limitations to how far the wrist of the robot will be able to rot
 *Initialization*
 
 On start-up (`sysCall_init`), the script grabs the vision sensor attached to the basket (`/Franka/connection/Basket_Model_V3/visionSensor`) and sets the detection parameters: a pixel counts as "ball" if $R \geq 150$, $G \leq 100$ and $B \leq 100$, and a detection is only accepted if at least `MIN_PIXELS` = 20 pixels pass. The latest world-frame ball position is stored in `worldPos`, which starts as `nil` until the ball is first seen.
+
+*Sensor Setup*
+
+| Parameter | Value |
+|---|---|
+| Resolution (W x H) | [256 x 256] px |
+| Perspective angle | 60° |
+| Mounting | Child of the basket, nudged from the tip, with inside facing away the Franka |
+| Callback | `sysCall_vision`, runs every 100 ms |
+
+Depth is requested in meters with `sim.getVisionSensorDepth(sensor, 1)` (the `1` flag returns absolute depth rather than a normalized 0-1 value), so $Z_c$ is a real distance along the camera's optical axis.
 
 *Interface to the Controller*
 

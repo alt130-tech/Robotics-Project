@@ -329,7 +329,7 @@ where x, y, and z define the position of the object in the world frame and the r
 There are some limitations to how far the wrist of the robot will be able to rotate since the basket is a real object that may collide with the rest of the robot arms depending on its path of travel. To work around this, we tried to make the basket as small as possible to avoid having to deal with any of these collision problems with the IK solver. 
 
 #### Camera Vision on End Effector
--[Camera Vision on End Effector code](https://github.com/alt130-tech/Robotics-Project/blob/b71391615fbedd9824e27dd9663f897c7c13eccd/Basket_SolidWorks_Files/VisionBasket.lua)
+- [Camera Vision on End Effector code](https://github.com/alt130-tech/Robotics-Project/blob/b71391615fbedd9824e27dd9663f897c7c13eccd/Basket_SolidWorks_Files/VisionBasket.lua)
 
 *Initialization*
 
@@ -350,9 +350,9 @@ In each vision callback, the script loops through every pixel in the unpacked RG
 
 $$
 \begin{aligned}
-R \geq RED MIN \\
-G \leq GREEN MAX \\
-B \leq BLUE MAX
+R &\geq \text{RED\_MIN} \\
+G &\leq \text{GREEN\_MAX} \\
+B &\leq \text{BLUE\_MAX}
 \end{aligned}
 $$
 
@@ -439,7 +439,7 @@ Finally, the controller copies the current joint angles $`\mathbf{q}_{\text{curr
 - The imaging from the vision sensor directly affects the latency for the system because the pixel loop ran in Lua code over every single pixel on every single vision call back.
 - Because the camera vision threshold was set by only the RGB values of the flying object, it currently assumes that the ball is bright red and it is the only bright red object in view of the vision sensor. This can potentially lead to corruption on the centroid if there are any other red objects in the scene or there are lighting changes.
 - Due to depth being read at a single rounded pixel, any kind of noise or a ball that was launched but partially covered or occluded can output a bad $Z_c$ value.
-- If the ball moves to a point very close to the vision sensor, it will almost fill the view of the entire image, and the centroid for the ball will shift towards the ball visible parts rather than the true center of the ball.****
+- If the ball moves to a point very close to the vision sensor, it will almost fill the view of the entire image, and the centroid for the ball will shift towards the ball visible parts rather than the true center of the ball.
 
 ### Proportional Control
 Incorporating a closed-loop proportional controller allows the Franka arm to react smoothly and continuously as new position estimates arrive, rather than committing to a single static target and hoping the ball lands there. Because a thrown ball's observed position can shift slightly across frames due to perception noise or early flight estimates, updating a bounded step each cycle helps the basket steer toward the ball without large amounts of jerk.

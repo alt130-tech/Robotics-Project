@@ -324,8 +324,6 @@ $$ \langle x, y, z, qx, qy, qz, qw \rangle$$
 
 where x, y, and z define the position of the object in the world frame and the remaining 4 quaternion angles define the orientation of the object. We can use the function sim.matrixToPose() and pass in our pose matrix as an argument to transform our 3x4 matrix into a 1D array as represented above. Since we only want to update the orientation of the basket because we already moved its x, y, and z position, we can reset the first 3 values in the array to be the current x, y, z position of the tip:
 
-## INSERT CODE LINES HERE FOR MAINTAINING POSITION WHILE CHANGING POSE
-
 ##### Limitations
 There are some limitations to how far the wrist of the robot will be able to rotate since the basket is a real object that may collide with the rest of the robot arms depending on its path of travel. To work around this, we tried to make the basket as small as possible to avoid having to deal with any of these collision problems with the IK solver. 
 

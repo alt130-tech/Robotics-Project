@@ -28,7 +28,7 @@
 
 ## Introduction
 ### Motivation
-This project was chosen for it's integration of multiple topics from our class. For a robotic system to catch a randomly moving object there are a lot of things that must happen in order for this complex task to succeed. The system must be able to first percieve the ball, then it must be able to predict its motion from noisy measurments, and then move to the right location before the ball gets there - all of this must happen in under a couple seconds. An error in any of these areas could cause the robot to miss catching the ball.
+This project was chosen for it's integration of multiple topics from our class. For a robotic system to catch a randomly moving object there are a lot of things that must happen in order for this complex task to succeed. The system must be able to first percieve the ball, then it must be able to predict its motion from noisy measurments, and then move to the right location before the ball gets there - all of this must happen in under a couple seconds. An error in any of these areas could cause the robot to miss catching the ball. We will call this a successful robot if it can achieve ~75% accuracy in catch rate.
 
 Using an integration of concepts that we learned in ECSE 373 we will successfully complete this task.
 | Course Concept | How We Use It | Where We Use It | 
@@ -451,16 +451,25 @@ To combat this, we tried to also modulate the step size and proportional constan
 When coming to test our final design we found it to have about a 65% accuracy rate when it came to perfect catches. In a series of 150 total catches, all with the same parameters, the Franka with the basket attached caught the ball 97 times. This is less accurate than we were pedicting and hoping for. The videos attached show the arm working for 80% of the small number if trials. It also demonstrates in the python output our real time collection of the centroid's changing position and trajectory caluclation compared to where it actually is. The CoppeliaSim output is the camera from within the basket tracking the ball's centroid location and what feeds our proportional control element. Though in separate videos the outputs are occuring at the same time in real life, just in different windows.
 
 https://github.com/user-attachments/assets/f80b8dc3-9462-4731-9d21-c8f7887b827e
+https://github.com/user-attachments/assets/14f34762-c09c-47bc-96f4-5139443d006e
 
-
+Then to analyze our proportional control to see if this was a measurable source of error, we generated this plot in CoppeliaSim:
 
 ![Distance Error Plot](ImagesInMD/DistanceErrorPlot.png)
 
-Experimentation and Demo videos (Alex will fill in but after limitation sections are complete and we might have todo some of it together on Sunday night or something if the entire system isn't together by Saturday Night when im working on this)
+This plot tracks the distance between the launched ball and the bottom of the basket. The ball is initialized in the scene outside the plane of the world which is why we see a peak at the very beginning. Around 4.5 seconds is when the first ball is actually launched. And we can see as it travels over time, the error gets less and less as Franka starts moving towards it and positioning the end effector towards the ball. Once the ball hits the threshold set for being inside the basket, about a 1 diameter distance away from the bottom, the proportional controller stops moving and waits for the next ball to launch at just before 10 seconds. The decrease in distance showed the basket got quite close to the ball but just missed it, as the distance increases as it hits the ground and rolls away. Then the third ball is launched and caught, as well as the fourth. Looking closer at the end of each peak the smooth curve has a slightly jagged edge, which is the work of the proportional controller making last minute adjustments to better center the ball to the basket. It only comprises a small portion of the graph because of how fast the ball is launched and how little time there is for Franka to configure the path of motion, move there, and then make those fine adjustments. 
+
+This plot called to our attention how little time and not super feasible it was to expect the Franka to move that quickly with 7 DOF and a ball being launched at way too high a velocity. However, when trying to slow that ball down and adhere to the real-time constraint of the project, we were incapable of altering that. So this was the result.
+
+Though this was a source of error, we do not believe it was the main source of error in our data. We believe the main source of error came from a miscommunication between platforms Python and CoppeliaSim when it came to tracking and relaying ball positioning and calculated trajectory and then implementing these values in the scene. Witn more time, exloring this source of miscommunication that led to more error than desired in the final end position of both the basket and the ball would be our next step. We might even try to get the Python code and calculations transerred over to CoppeliaSim to avoid this source of error in general.
+
+These changes might result in a more successful end product. Our team would define successful as and accuracy in catching the ball in >75% of launches.
 
 ## Conclusion
 
-We designed, built, and tested a ball-catching system that links stereo computer vision, projectile prediction, inverse kinematics, and trajectory generation into a task oriented system. Two cameras triangulate the ball's position, a ballistic model predicts where it will cross a certain catch height, and a the Franka arm moves its basket to that point in an elbow down configuration. A proportional controller then keeps correcting the basket's position as new estimates arrive, while the opening stays aimed along the ball's approach direction.  (alt130 testing results) one or two sentences with the key quantitative result, The system caught X% of reachable launches, and least-squares fitting reduced prediction error by Y% compared with the two-point baseline.
+We designed, built, and tested a ball-catching system that links stereo computer vision, projectile prediction, inverse kinematics, and trajectory generation into a task oriented system. Two cameras triangulate the ball's position, a ballistic model predicts where it will cross a certain catch height, and a the Franka arm moves its basket to that point in an elbow down configuration. A proportional controller then keeps correcting the basket's position as new estimates arrive, while the opening stays aimed along the ball's approach direction. Across 150 launches with identical parameters, the system caught the ball 97 times, a catch rate of about 65%. That is functional, but short of our 75% target.
+
+Testing pointed to two main limitations. First, the ball's launch speed leaves very little time for the 7-DOF arm to plan, move, and make fine corrections; the distance-error plot shows the proportional controller's adjustments squeezed into the last moments of each flight. Second, and we believe more significantly, passing ball positions and predicted trajectories between Python and CoppeliaSim introduced errors in where the basket ended up relative to the ball. As next steps, we would track down the source of this mismatch and consider moving the vision and prediction code into CoppeliaSim itself, removing the cross-platform link entirely. We expect these changes would push the catch rate past our 75% goal
 
 ### Future Work
 

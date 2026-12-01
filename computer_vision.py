@@ -132,16 +132,16 @@ def guess_catchPosition(coeffs, target_height, t0):
     
     # if the ball doesn't get launched high enough, may have no real solution
     if determinant >= 0:
-      # Quadratic formula! Specifically want the larger root.
       target_t = (-bz - np.sqrt(determinant)) / az
-      # Plug back in for the position
-      target_pos = coeffs[2] + coeffs[1] * target_t + 0.5*coeffs[0] * target_t**2
-    else: 
-      target_t = None
-      target_pos = None
+      if target_t <= 0:
+        return None, None
+      target_pos = coeffs[2] + coeffs[1] * target_t + 0.5 * coeffs[0] * target_t**2
+      return target_pos, (target_t + t0)
+    
+    else:
+      return None, None
     
     # Add back t0 for the actual simulation time
-    return target_pos, (target_t + t0)
     
     
   
@@ -273,7 +273,7 @@ def main():
             target_position, target_t = guess_catchPosition(coeffs, catch_height, t0)
             target_position2, target_t2 = guess_catchPosition(coeffs, catch_height + .2, t0)
             
-            if target_position is not None and has_moved == 0:
+            if target_position is not None and target_position2 is not None and has_moved == 0:
               #Set both dummys to the right positions
               sim.setObjectPosition(dummy_handle, target_position.tolist(), -1)
               sim.setObjectPosition(dummy_handle2, target_position2.tolist(), -1)

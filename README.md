@@ -222,13 +222,15 @@ flowchart TB
 - [Basket Model](https://github.com/alt130-tech/Robotics-Project/blob/13cb8d5f1ff8e4fa23b30b973ba4cfd70ee49691/Basket_SolidWorks_Files/Basket_Model_V3.stl)
 
 **Basket 3D-Design in OnShape**
+
 <img width="662" height="587" alt="image" src="https://github.com/user-attachments/assets/c0ef697a-8445-4efb-9cf7-ea499719128d" />
 
 
 **Basket design application to the Franka**
+
 <img width="682" height="625" alt="image" src="https://github.com/user-attachments/assets/6b912502-c261-408a-94ef-746a038881d2" />
 
-*Dimensions*
+**Dimensions**
 
 | Parameter | Value |
 |---|---|
@@ -237,11 +239,11 @@ flowchart TB
 | Basket depth | 24 mm |
 | Wall thickness | 4.25 mm |
 
-*Physics Setup*
+**Physics Setup**
 
 In our CoppeliaSim scene, the basket is set as a respondable and dynamic object. It is kept respondable in order for the ball itself to actually land inside of the basket and not clip through it. In addition, we have also make a small and insignficant gap between the basket bottom and the robot arm itself in order to avoid the basket colliding with Franka's own links.
 
-*Overall Design*
+**Overall Design**
 
 The basket is designed as a short nudge tube with a same diameter of the Franka's end-effector arm's diameter in order to easily attach it with the robotic arm without looking too jarring. For the basket part that actually will catch and contains the flying ball, it is designed with a hexagonal shape in 2D space and extended it with a hollow interior in 3D space such as the image above. This shape is mostly for helping the ball to be stable inside of the basket, and the part itself is large enough in order to account for the errors of the ball calculation, while not too large that it could significantly affects the movement of the Franka robotic arm.
 

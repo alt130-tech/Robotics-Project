@@ -327,7 +327,17 @@ where x, y, and z define the position of the object in the world frame and the r
 
 ##### Limitations
 There are some limitations to how far the wrist of the robot will be able to rotate since the basket is a real object that may collide with the rest of the robot arms depending on its path of travel. To work around this, we tried to make the basket as small as possible to avoid having to deal with any of these collision problems with the IK solver. 
- 
+
+### Camera Vision on End Effector
+Putting a vision sensor directly on the basket gives the Franka local, real-time visual feedback from the moving end-effector rather than relying solely on external world-frame coordinates. When the basket moves, its camera moves with it and measures the red target relative to the sensor's current viewpoint and depth buffer, making close-range tracking and interception possible without hardcoding static world targets.
+
+We use direct RGB thresholding with image moments and depth back-projection here instead of heavier learning-based detectors or multi-target filters because a bright red ball against a contrasting background is fast to segment in Lua on every vision callback (sysCall_vision). Paired with depth from sim.getVisionSensorDepth, this gives a direct 3D camera-frame point (Xc, Yc, Zc) with low latency and minimal overhead.
+
+This also extends beyond standard robotics class exercises where object coordinates are handed to you directly in the world frame. Here, the script extracts pixel centroids from raw image arrays, back-projects them using perspective camera geometry and depth, and transforms the resulting 3D point into world coordinates (getWorldPos) so the controller can track a moving object live.
+
+#### Work-flow
+RGB Color Segmentation (Vision Sensor)
+In each vision callback, the script loops through every pixel in the unpacked RGB image buffer to find regions that match the target red ball. For a pixel at column $x$ and row $y$, the script computes its 1-based position in the flat array as $\text{idx} = (y \cdot W + x) \cdot 3 + 1$ and checks whether the red channel is bright enough while green and blue stay low:
 
 ### Proportional Control
 Incorporating a closed-loop proportional controller allows the Franka arm to react smoothly and continuously as new position estimates arrive, rather than committing to a single static target and hoping the ball lands there. Because a thrown ball's observed position can shift slightly across frames due to perception noise or early flight estimates, updating a bounded step each cycle helps the basket steer toward the ball without large amounts of jerk.

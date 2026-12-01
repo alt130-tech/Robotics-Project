@@ -221,7 +221,13 @@ flowchart TB
 #### Designing and Attaching the Basket
 - [Basket Model](https://github.com/alt130-tech/Robotics-Project/blob/b7a9152b881c1796d69e583fe689c25f2a8d5b2f/Hoang%20Folder/Basket_Model.stl)
 
-<img width="665" height="572" alt="image" src="https://github.com/user-attachments/assets/c539fbde-de99-4c68-9f3b-b72f74946089" />
+**Basket 3D-Design in OnShape**
+<img width="662" height="587" alt="image" src="https://github.com/user-attachments/assets/c0ef697a-8445-4efb-9cf7-ea499719128d" />
+
+
+**Basket design application to the Franka**
+<img width="682" height="625" alt="image" src="https://github.com/user-attachments/assets/6b912502-c261-408a-94ef-746a038881d2" />
+
 
 The basket is designed as a tall tube with a same diameter of the Franka's end-effector arm's diameter in order to easily attach it with the robotic arm without looking to jarring. For the basket part that actually will catch and contains the flying ball, it is designed with a hexagonal shape in 2D space and extended it with a hollow interior in 3D space such as the image above. This shape is mostly for helping the ball to be stable inside of the basket, and the part itself is large enough in order to account for the errors of the ball calculation, while not too large that it could significantly affects the movement of the Franka robotic arm.
 
@@ -301,7 +307,6 @@ $$
 $$
 \vec{\lambda_x} \= \frac{\vec{x}}{||\vec{x}||}
 $$
-
 
 Lastly, we need to find the y' axis and all we need to do for this is to find the cross product of z' and x'.
 

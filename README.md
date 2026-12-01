@@ -416,7 +416,9 @@ e_x = X_b - x_{\text{tip}}, \quad e_y = Y_b - y_{\text{tip}}, \quad e_z = Z_b - 
 When the distance error $d$ is larger than deadband, the controller multiplies each error component by the proportional gain $k_p$ and clamps each increment to $[-\Delta_{\max}, \Delta_{\max}]$ so a single tick never commands an overly aggressive jump. It then adds that step to the current tip position to get $`\mathbf{p}_{\text{next}}`$ and scales it radially if its norm exceeds $`r_{\max}`$ (`maxReach`), ensuring the target stays inside the Franka's reachable workspace:
 
 $$
-\Delta{x} = clamp(k_pe_x, -\Delta_{max}, \Delta_{max}), \quad \Delta{y} = clamp(k_pe_x, -\Delta_{max}, \Delta_{max}), \Delta{z}
+\Delta x = \text{clamp}(k_p e_x, -\Delta_{max}, \Delta_{max}), \quad
+\Delta y = \text{clamp}(k_p e_y, -\Delta_{max}, \Delta_{max}), \quad
+\Delta z = \text{clamp}(k_p e_z, -\Delta_{max}, \Delta_{max})
 $$
 
 ```math

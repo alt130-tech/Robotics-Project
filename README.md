@@ -328,6 +328,8 @@ where x, y, and z define the position of the object in the world frame and the r
 There are some limitations to how far the wrist of the robot will be able to rotate since the basket is a real object that may collide with the rest of the robot arms depending on its path of travel. To work around this, we tried to make the basket as small as possible to avoid having to deal with any of these collision problems with the IK solver. 
 
 #### Camera Vision on End Effector
+-[Camera Vision on End Effector code]{https://github.com/alt130-tech/Robotics-Project/tree/68190fe9fa4ddce91893e3740457f2b0ed04fc96/Basket_SolidWorks_Files}
+
 Putting a vision sensor directly on the basket gives the Franka local, real-time visual feedback from the moving end-effector rather than relying solely on external world-frame coordinates. When the basket moves, its camera moves with it and measures the red target relative to the sensor's current viewpoint and depth buffer, making close-range tracking and interception possible without hardcoding static world targets.
 
 We use direct RGB thresholding with image moments and depth back-projection here instead of heavier learning-based detectors or multi-target filters because a bright red ball against a contrasting background is fast to segment in Lua on every vision callback (sysCall_vision). Paired with depth from sim.getVisionSensorDepth, this gives a direct 3D camera-frame point (Xc, Yc, Zc) with low latency and minimal overhead.

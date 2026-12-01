@@ -75,7 +75,7 @@ flowchart TB
 ```
 
 #### Launching the Ball
-- [Original Ball Launching Script](Ball_Launch_Code)
+- [Ball Launching Code](FrankaCodeFinalVersion.ttt)
 
 The goal of this portion was to establish a ball that will launch repeatedly and semi-randomly so that the Franka will have to move to the where the ball will end up in order to catch the ball. 
 

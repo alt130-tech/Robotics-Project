@@ -219,7 +219,7 @@ flowchart TB
 ```
 
 #### Designing and Attaching the Basket
-- [Basket Model](https://github.com/alt130-tech/Robotics-Project/blob/b7a9152b881c1796d69e583fe689c25f2a8d5b2f/Hoang%20Folder/Basket_Model.stl)
+- [Basket Model](https://github.com/alt130-tech/Robotics-Project/blob/13cb8d5f1ff8e4fa23b30b973ba4cfd70ee49691/Basket_SolidWorks_Files/Basket_Model_V3.stl)
 
 **Basket 3D-Design in OnShape**
 <img width="662" height="587" alt="image" src="https://github.com/user-attachments/assets/c0ef697a-8445-4efb-9cf7-ea499719128d" />

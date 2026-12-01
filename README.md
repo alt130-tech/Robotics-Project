@@ -450,6 +450,8 @@ To combat this, we tried to also modulate the step size and proportional constan
 
 ## Results
 
+![Distance Error Plot](DistanceErrorPlot.png)
+
 Experimentation and Demo videos (Alex will fill in but after limitation sections are complete and we might have todo some of it together on Sunday night or something if the entire system isn't together by Saturday Night when im working on this)
 
 ## Conclusion

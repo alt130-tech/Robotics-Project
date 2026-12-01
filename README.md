@@ -34,9 +34,9 @@ Using an integration of concepts that we learned in ECSE 373 we will successfull
 | Course Concept | How We Use It | Where We Use It | 
 |---|---|---|
 | **Computer vision and camera models** | RGB color detection and differentiation, pixel centroid detection, and the pinhole matrix built from each camera's field of view and resolution | [Computer Vision](computer_vision.py) |
-| **Coordinate frames and homogeneous transforms** | Rotating camera rays into the world frame; expressing target poses in the robot base frame; building a rotation matrix for the basket orientation | - [Inverse Kinematic Solver](IK_solver.ttt)  - [Computer Vision](computer_vision.py) |
-| **Inverse kinematics** | Solving for a 7-joint configuration that reaches a full 6-DOF target pose using `simIK` | [Inverse Kinematic Solver](IK_solver.ttt) |
-| **Trajectory generation** | Velocity-, acceleration- and jerk-limited joint motion using `sim.moveToConfig` | [Inverse Kinematic Solver](IK_solver.ttt) |
+| **Coordinate frames and homogeneous transforms** | Rotating camera rays into the world frame; expressing target poses in the robot base frame; building a rotation matrix for the basket orientation | - [Inverse Kinematic Solver](FrankaCodeFinalVersion.ttt)  - [Computer Vision](computer_vision.py) |
+| **Inverse kinematics** | Solving for a 7-joint configuration that reaches a full 6-DOF target pose using `simIK` | [Inverse Kinematic Solver](FrankaCodeFinalVersion.ttt) |
+| **Trajectory generation** | Velocity-, acceleration- and jerk-limited joint motion using `sim.moveToConfig` | [Inverse Kinematic Solver](FrankaCodeFinalVersion.ttt) |
 
 However, we also go beyond the scope of what we learned to integrate in ECSE 373 by utilizing proportional control. After the arm reaches the predicted catch point, a proportional controller keeps nudging the basket toward the latest ball estimate. This corrects prediction errors and sensor noise so the ball lands in the center of the basket. We also are utilizing stereo triangulation by using two overlapping camera rays to track the ball's constantly changing depth.
 
@@ -232,7 +232,7 @@ Due to CoppeliaSim being not consistent and gimmicky while importing the 3D-desi
 The basket itself must be large enough for it to comfortably catch the ball, meaning that the margin of error to catch the ball from the calculations is high enough where Franka doesn't have to be high precise in its movements. But the basket also has to be small enough where it doesn't significantly interferes with the robot arm's movement, as the basket itself is a collidable object.
 
 #### Inverse Kinematics
-- [Inverse Kinematics Solver](IK_solver.ttt)
+- [Inverse Kinematics Solver](FrankaCodeFinalVersion.ttt)
 
 In order to catch a ball that is launched you need to know where the robot should go to make the catch and then tell it to go there. To solve this problem, we used an IK solver because that is exactly what IK is built to do. Using a prebuilt IK solver from Lab 7, we have a pre-initialized IK environment that mimics the real world and allows us to create target positions for where the robot can reference and move towards in the real world. Using the predicted trajectory and calculated landing position of the ball described earlier, we need to convert the position from the task space into the joint space to be able to tell the robot how it needs to rotate its links to reach the predicted position. Thus, the inverse kinematics solver has two different parts:
 

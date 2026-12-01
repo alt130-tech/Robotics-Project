@@ -9,9 +9,9 @@
 - Responsible for collaborating with Krish to ensure that his tracking/predictive code can actually feed Krish's part useable information
 
 **Hoang:**
-- Responsible for 3D-modeling the basket in SolidWorks for the flying ball to be caught and land in
-- Responsible for connecting the basket to the end effector of Franka robot and configure to basket to follow the robot's orientations, and making the robot not interfering with the robot's motion
-- Responsible for placing a vision sensor in the basket (tip of Franka arm) in order to track the ball position relative to the basket
+- Responsible for 3D-modeling the basket in SolidWorks for the flying ball to be caught and land in.
+- Responsible for connecting the basket to the end effector of Franka robot and configure to basket to follow the robot's orientations, and making the robot not interfering with the robot's motion.
+- Responsible for placing a vision sensor in the basket (tip of Franka arm) in order to track the ball position relative to the basket, a
 
 **Krish:**
 - Responsible for orienting the end effector so that the basket is always up-right so the ball can be caught if thrown within the vicinty of the basket
@@ -330,6 +330,14 @@ There are some limitations to how far the wrist of the robot will be able to rot
 #### Camera Vision on End Effector
 -[Camera Vision on End Effector code](https://github.com/alt130-tech/Robotics-Project/blob/b71391615fbedd9824e27dd9663f897c7c13eccd/Basket_SolidWorks_Files/VisionBasket.lua)
 
+*Initialization*
+
+On start-up (`sysCall_init`), the script grabs the vision sensor attached to the basket (`/Franka/connection/Basket_Model_V3/visionSensor`) and sets the detection parameters: a pixel counts as "ball" if $R \geq 150$, $G \leq 100$ and $B \leq 100$, and a detection is only accepted if at least `MIN_PIXELS` = 20 pixels pass. The latest world-frame ball position is stored in `worldPos`, which starts as `nil` until the ball is first seen.
+
+*Interface to the Controller*
+
+The function `getWorldPos()` returns `worldPos`. The Franka controller calls it every control cycle (see Proportional Control below). If it returns `nil`, no valid detection exists yet and the controller skips that cycle. `worldPos` is only updated when the depth at the centroid is finite and positive ($0 < Z_c < \infty$), so a bad depth reading never overwrites the last good estimate.
+
 Putting a vision sensor directly on the basket gives the Franka local, real-time visual feedback from the moving end-effector rather than relying solely on external world-frame coordinates. When the basket moves, its camera moves with it and measures the red target relative to the sensor's current viewpoint and depth buffer, making close-range tracking and interception possible without hardcoding static world targets.
 
 We use direct RGB thresholding with image moments and depth back-projection here instead of heavier learning-based detectors or multi-target filters because a bright red ball against a contrasting background is fast to segment in Lua on every vision callback (sysCall_vision). Paired with depth from sim.getVisionSensorDepth, this gives a direct 3D camera-frame point (Xc, Yc, Zc) with low latency and minimal overhead.
@@ -424,6 +432,11 @@ Finally, the controller copies the current joint angles $`\mathbf{q}_{\text{curr
 \max_{i \in \{1,\dots,7\}} \left| q_{\text{next},i} - q_{\text{curr},i} \right| \le \Delta q_{\max}
 ```
 
+##### Limitations
+- The imaging from the vision sensor directly affects the latency for the system because the pixel loop ran in Lua code over every single pixel on every single vision call back.
+- Because the camera vision threshold was set by only the RGB values of the flying object, it currently assumes that the ball is bright red and it is the only bright red object in view of the vision sensor. This can potentially lead to corruption on the centroid if there are any other red objects in the scene or there are lighting changes.
+- Due to depth being read at a single rounded pixel, any kind of noise or a ball that was launched but partially covered or occluded can output a bad $Z_c$ value.
+- If the ball moves to a point very close to the vision sensor, it will almost fill the view of the entire image, and the centroid for the ball will shift towards the ball visible parts rather than the true center of the ball.****
 
 ### Proportional Control
 Incorporating a closed-loop proportional controller allows the Franka arm to react smoothly and continuously as new position estimates arrive, rather than committing to a single static target and hoping the ball lands there. Because a thrown ball's observed position can shift slightly across frames due to perception noise or early flight estimates, updating a bounded step each cycle helps the basket steer toward the ball without large amounts of jerk.

@@ -9,21 +9,22 @@
 - Responsible for collaborating with Krish to ensure that his tracking/predictive code can actually feed Krish's part useable information
 
 **Hoang:**
-- Responsible for 3D-modeling the basket in OnShape for the flying ball to be caught and land in
+- Responsible for 3D-modeling the basket in SolidWorks for the flying ball to be caught and land in
 - Responsible for connecting the basket to the end effector of Franka robot and configure to basket to follow the robot's orientations, and making the robot not interfering with the robot's motion
-- Responsible for placing a vision sensor in the basket (tip of Franka arm) in order to track the ball position relative to the basket, calculating the ball's camera and world coordinates.
-- Responsible for collaborating with Alex to establish when the ball collides with the basket and will be considered caught inside.
+- Responsible for placing a vision sensor in the basket (tip of Franka arm) in order to track the ball position relative to the basket
 
 **Krish:**
 - Responsible for orienting the end effector so that the basket is always up-right so the ball can be caught if thrown within the vicinty of the basket
 - Responsible for working through the inverse kinematics required to position the robot where it needs to be according to predictive path planning 
 - Responible for collaborating with Reid to take the information that Reid gathers about the position of the ball to move the basket to where the ball will land
+- Responsible for basket camera tracking and updating the position of the ball as it gets closer and proportional control
 
 **Alex:**
 - Responsible for writing the ball launching code and adding noise so that the ball acts as if there is a wind acting against it
 - Responsible for collaborating with Reid to incorporate his camera vision and tracking code with her scene so that they work together in Lua and Python
 - Responsible for collaborating with Hoang to establish when the ball collides with the basket and will be considered caught so that she can keep the ball regenerating
 - Responsible for documentation and writing/organizing the final written report and presentation
+- Responsible for final testing and data collection
 
 ## Introduction
 ### Motivation

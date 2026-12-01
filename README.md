@@ -505,6 +505,8 @@ https://github.com/user-attachments/assets/f80b8dc3-9462-4731-9d21-c8f7887b827e
 
 https://github.com/user-attachments/assets/14f34762-c09c-47bc-96f4-5139443d006e
 
+Without the proportional control the catch success rate was under 45%. In 80 trials franka was able to catch 35 balls. We were however concerned that the proportional control was a source of error in our final project. So in order to weigh if the proportional control was a main contributing factor we analyzed it with a plot in CoppeliaSim.
+
 Then to analyze our proportional control to see if this was a measurable source of error, we generated this plot in CoppeliaSim:
 
 ![Distance Error Plot](ImagesInMD/DistanceErrorPlot.png)

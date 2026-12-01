@@ -450,7 +450,7 @@ To combat this, we tried to also modulate the step size and proportional constan
 
 When coming to test our final design we found it to have about a 65% accuracy rate when it came to perfect catches. In a series of 150 total catches, all with the same parameters, the Franka with the basket attached caught the ball 97 times. This is less accurate than we were pedicting and hoping for. The videos attached show the arm working for 80% of the small number if trials. It also demonstrates in the python output our real time collection of the centroid's changing position and trajectory caluclation compared to where it actually is. The CoppeliaSim output is the camera from within the basket tracking the ball's centroid location and what feeds our proportional control element. Though in separate videos the outputs are occuring at the same time in real life, just in different windows.
 
-
+https://github.com/user-attachments/assets/f80b8dc3-9462-4731-9d21-c8f7887b827e
 
 
 

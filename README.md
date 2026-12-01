@@ -330,15 +330,27 @@ There are some limitations to how far the wrist of the robot will be able to rot
  
 
 ### Proportional Control
-- section of script
+Incorporating a closed-loop proportional controller allows the Franka arm to react smoothly and continuously as new position estimates arrive, rather than committing to a single static target and hoping the ball lands there. Because a thrown ball's observed position can shift slightly across frames due to perception noise or early flight estimates, updating a bounded step each cycle helps the basket steer toward the ball without large amounts of jerk.
 
-What this does and why it is necessary. He said the other option was Alpha-beta filtering so let's talk about why you chose proportional control and how this is outside the scope of the class. Talk about how it works in conjunction with Hoang's basket and camera placement (HMN39 & KSG84) Also like in a physics lab report from freshman year show all of your equations used to get to where you got.
+We chose this proportional step approach over an alpha-beta filter because a proportional position loop directly regulates error between the basket and the measured ball position with simple, transparent tuning (kp, maxStep, and deadband). An alpha-beta filter estimates smoothed position and velocity from noisy measurements, which adds state-tuning complexity without solving how far or how fast the robot joints should step in a single control tick, whereas clamping kp * error by maxStep gives direct, predictable control over motion smoothness and workspace safety. We also don't really lose the position of the ball during its trajectory, thus making proportional control the simplest and most relevant.
 
+This also goes beyond the standard robotics class setup, where target positions are typically given directly in the world frame. Here, the controller pulls live ball coordinates from a camera script (getWorldPos), transforms them into the robot's base frame, and continuously tracks a moving object in real time rather than moving to a fixed world coordinate.
+
+#### Work-flow
+The loop calls getWorldPos on the camera script to get the ball's world coordinates, then uses the inverse of the robot base's world transform (sim.getMatrixInverse) to convert that point into the Franka base frame as (Xw, Yw, Zw).
+
+Compute distance and stop conditions: It reads the current tip pose in the base frame (desired_pose), calculates the 3D position error (ex, ey, ez) and Euclidean distance dist, and exits the loop (break) if the ball is within radius * 2 or has dropped to z <= 0.1 in world coordinates.
+
+Apply proportional step and workspace clamp: When dist exceeds deadband, each axis error is scaled by kp and clamped to [-maxStep, maxStep] (dx, dy, dz). Adding those increments to the current tip coordinates and passing the result through clampToWorkspace(..., maxReach) keeps the next target point (next_pos) inside the Franka's reach limit.
+
+Sync and solve inverse kinematics: The code updates desired_pose with next_pos, copies the current joint angles from simJointHandles into ikJointHandles, sets the target pose in the IK environment (simIK.setObjectPose), and calls simIK.handleGroup (allowError = true) so a valid nearby joint configuration (ctrl_config1) can be read out even near workspace boundaries.
+
+Yield to the simulation thread: If no valid camera position is available yet, it logs a skip message, and at the end of every cycle it calls sim.switchThread() so CoppeliaSim's coroutine and physics stepping continue smoothly.
 
 #### Limitations
+Restricting how much the joints can rotate per step (maxJointJump) keeps the basket's path through task space smooth and avoids sudden, erratic wrist or elbow flips, but it also limits how quickly the arm can reorient or traverse larger distances in a single cycle. It also causes the robot to think and go through many configurations before finding one that meets the restrictions on joint rotation before being able to move.
 
-Where might this fail how might this not work?
-(rap209) -- If the estimated catch position is within the arm, it might tweak. 
+To combat this, we tried to also modulate the step size and proportional constant to get the robot to travel faster to the ball. Because the ball only stays airborne for a short window, reaching the catch point in time required aggressive velocity, acceleration, and jerk limits (maxVel, maxAccel, maxJerk) alongside larger proportional steps (kp, maxStep). However, this introduced noticeable jerkiness into the arm's motion and sometimes caused the ball to be launched back out of the basket due to small movements being super sharp and aggressive.
 
 ## Results
 

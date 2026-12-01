@@ -232,10 +232,10 @@ flowchart TB
 
 | Parameter | Value |
 |---|---|
-| Tube outer diameter | [30 mm] (matches the Franka end-effector) |
-| Hexagon width (flat-to-flat) | [85 mm] |
-| Basket depth | [24 mm] |
-| Wall thickness | [4.25 mm] |
+| Tube outer diameter | 30 mm (matches the Franka end-effector) |
+| Hexagon width (flat-to-flat) | 85 mm |
+| Basket depth | 24 mm |
+| Wall thickness | 4.25 mm |
 
 *Physics Setup*
 
@@ -358,7 +358,7 @@ On start-up (`sysCall_init`), the script grabs the vision sensor attached to the
 
 | Parameter | Value |
 |---|---|
-| Resolution (W x H) | [256 x 256] px |
+| Resolution (W x H) | 256 x 256 px |
 | Perspective angle | 60° |
 | Mounting | Child of the basket, nudged from the tip, with inside facing away the Franka |
 | Callback | `sysCall_vision`, runs every 100 ms |

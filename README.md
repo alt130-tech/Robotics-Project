@@ -321,6 +321,7 @@ $$
 Lastly, to be able to use this 3x4 pose matrix, we need to turn it into a form that is easily read by coppeliasim. The way that the IK solver has been developed to update is pose is through the sim.setObjectPose() command, where the argument of the function is a 1D array of 7 values:
 
 ## INSERT 1D ARRAY WITH VARIABLE PLACEHOLDERS FOR X Y Z PX PY PZ PW, 
+$$ \langle x, y, z, qx, qy, qz, qw \rangle$$
 
 where x, y, and z define the position of the object in the world frame and the remaining 4 quaternion angles define the orientation of the object. We can use the function sim.matrixToPose() and pass in our pose matrix as an argument to transform our 3x4 matrix into a 1D array as represented above. Since we only want to update the orientation of the basket because we already moved its x, y, and z position, we can reset the first 3 values in the array to be the current x, y, z position of the tip:
 

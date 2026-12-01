@@ -341,6 +341,26 @@ In each vision callback, the script loops through every pixel in the unpacked RG
 
 $$R \ge \text{RED\_MIN}, \quad G \le \text{GREEN\_MAX}, \quad B \le \text{BLUE\_MAX}$$
 
+Image Moments & Centroid Calculation (Vision Sensor)
+Every pixel that passes the red threshold is treated as part of the target object with a binary weight of $1$, allowing the script to accumulate spatial moments across the image. Once the total pixel count $M_{00}$ reaches at least MIN_PIXELS, it divides the first-order sums by $M_{00}$ to locate the 2D center of the red blob in pixel coordinates:
+
+Depth Lookup & Pinhole Back-Projection (Vision Sensor)
+With the 2D centroid $(c_x, c_y)$ known, the script looks up the corresponding depth value $Z_c$ from the vision sensor's depth buffer at the rounded integer pixel $(\lfloor c_x \rfloor, \lfloor c_y \rfloor)$. Using the sensor's vertical field of view $\theta_{\text{fov}}$ and image center $(u_0, v_0) = (W/2, H/2)$, it converts pixel offsets and depth into a 3D point in the camera's coordinate frame (flipping $c_y$ so positive $Y_c$ points upward in the camera view):
+
+Camera-to-World Coordinate Transform (Vision Sensor)
+Because the vision sensor moves along with the basket, its local camera coordinates must be translated into the global world frame before another script can use them consistently. The script pulls the camera's world transformation matrix $T_{\text{world,cam}} = [R_{\text{world,cam}} \mid \mathbf{t}_{\text{world,cam}}]$ and rotates and shifts the camera-frame vector $\mathbf{p}_c = [X_c,\; Y_c,\; Z_c]^T$ into world coordinates:
+
+World-to-Robot-Base Frame Transform (Robot Controller)
+Inside the Franka controller loop, the script fetches the latest world-frame ball position $\mathbf{p}_w$ via getWorldPos() and converts it into the robot base's local coordinate frame. It does this by taking the inverse of the robot base's world matrix, $T_{\text{world,base}}^{-1}$, so that all distance and workspace checks are measured directly relative to where the Franka is mounted:
+
+Cartesian Position Error & Stopping Check (Robot Controller)
+Next, the controller checks where the basket currently is in the base frame ($\mathbf{p}_{\text{tip}}$) and subtracts it from the ball's base-frame position to find the error vector and overall distance $d$. Before taking a step, it checks whether the ball is already close enough to count as caught ($d \le 2r$) or has dropped near the floor ($Z_w \le 0.1\text{ m}$), breaking out of the loop if either stop condition is met:$$e_x = X_b - x_{\text{tip}}, \quad e_y = Y_b - y_{\text{tip}}, \quad e_z = Z_b - z_{\text{tip}}$$
+
+Bounded Proportional Step & Workspace Clamping (Robot Controller)
+When the distance error $d$ is larger than deadband, the controller multiplies each error component by the proportional gain $k_p$ and clamps each increment to $[-\Delta_{\max}, \Delta_{\max}]$ so a single tick never commands an overly aggressive jump. It then adds that step to the current tip position to get $\mathbf{p}_{\text{next}}$ and scales it radially if its norm exceeds $r_{\max}$ (maxReach), ensuring the target stays inside the Franka's reachable workspace:
+
+Inverse Kinematics & Joint Jump Guard (Robot Controller)
+Finally, the controller copies the current joint angles $\mathbf{q}_{\text{curr}}$ into the IK environment, sets $\mathbf{p}_{\text{target}}$ as the desired target pose, and solves for candidate joint angles $\mathbf{q}_{\text{next}}$. Before sending $\mathbf{q}_{\text{next}}$ to the motion generator, it checks that every joint's change stays within maxJointJump ($\Delta q_{\max}$) so task-space motion remains smooth and free of sudden joint flips:$$\max_{i \in \{1,\dots,7\}} \left\vert{} q_{\text{next}, i} - q_{\text{curr}, i} \right\vert{} \le \Delta q_{\max}$$
 
 
 ### Proportional Control

@@ -230,7 +230,7 @@ Due to CoppeliaSim being not consistent and gimmicky while importing the 3D-desi
 
 The basket itself must be large enough for it to comfortably catch the ball, meaning that the margin of error to catch the ball from the calculations is high enough where Franka doesn't have to be high precise in its movements. But the basket also has to be small enough where it doesn't significantly interferes with the robot arm's movement, as the basket itself is a collidable object.
 
-#### Inverse Kinematics (KSG84)
+#### Inverse Kinematics
 - [Inverse Kinematics Solver](IK_solver.ttt)
 
 In order to catch a ball that is launched you need to know where the robot should go to make the catch and then tell it to go there. To solve this problem, we used an IK solver because that is exactly what IK is built to do. Using a prebuilt IK solver from Lab 7, we have a pre-initialized IK environment that mimics the real world and allows us to create target positions for where the robot can reference and move towards in the real world. Using the predicted trajectory and calculated landing position of the ball described earlier, we need to convert the position from the task space into the joint space to be able to tell the robot how it needs to rotate its links to reach the predicted position. Thus, the inverse kinematics solver has two different parts:
@@ -336,31 +336,92 @@ We use direct RGB thresholding with image moments and depth back-projection here
 This also extends beyond standard robotics class exercises where object coordinates are handed to you directly in the world frame. Here, the script extracts pixel centroids from raw image arrays, back-projects them using perspective camera geometry and depth, and transforms the resulting 3D point into world coordinates (getWorldPos) so the controller can track a moving object live.
 
 #### Work-flow
-RGB Color Segmentation (Vision Sensor)
-In each vision callback, the script loops through every pixel in the unpacked RGB image buffer to find regions that match the target red ball. For a pixel at column $x$ and row $y$, the script computes its 1-based position in the flat array as $\text{idx} = (y \cdot W + x) \cdot 3 + 1$ and checks whether the red channel is bright enough while green and blue stay low:
+In each vision callback, the script loops through every pixel in the unpacked RGB image buffer to find regions that match the target red ball. For a pixel at column $x$ and row $y$, the script computes its 1-based position in the flat array as $idx \= (y \cdot W + x) \cdot 3 + 1$ and checks whether the red channel is bright enough while green and blue stay low:
 
-$$R \ge \text{RED\_MIN}, \quad G \le \text{GREEN\_MAX}, \quad B \le \text{BLUE\_MAX}$$
+$$
+\begin{aligned}
+R \geq RED MIN \\
+G \leq GREEN MAX \\
+B \leq BLUE MAX
+\end{aligned}
+$$
 
-Image Moments & Centroid Calculation (Vision Sensor)
 Every pixel that passes the red threshold is treated as part of the target object with a binary weight of $1$, allowing the script to accumulate spatial moments across the image. Once the total pixel count $M_{00}$ reaches at least MIN_PIXELS, it divides the first-order sums by $M_{00}$ to locate the 2D center of the red blob in pixel coordinates:
 
-Depth Lookup & Pinhole Back-Projection (Vision Sensor)
+$$
+\begin{aligned}
+M_{00} &= \sum 1 \\
+M_{10} &= \sum x \\
+M_{01} &= \sum y
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+c_x &= \frac{M_{10}}{M_{00}} \\
+c_y &= \frac{M_{01}}{M_{00}}
+\end{aligned}
+$$
+
 With the 2D centroid $(c_x, c_y)$ known, the script looks up the corresponding depth value $Z_c$ from the vision sensor's depth buffer at the rounded integer pixel $(\lfloor c_x \rfloor, \lfloor c_y \rfloor)$. Using the sensor's vertical field of view $\theta_{\text{fov}}$ and image center $(u_0, v_0) = (W/2, H/2)$, it converts pixel offsets and depth into a 3D point in the camera's coordinate frame (flipping $c_y$ so positive $Y_c$ points upward in the camera view):
 
-Camera-to-World Coordinate Transform (Vision Sensor)
+$$
+f_x = f_y = \frac{H}{2\tan(\theta_{fov}/2)}
+$$
+
+$$
+\begin{aligned}
+X_c &= \frac{(c_x - u_0)Z_c}{f_x} \\
+Y_c &= \frac{(v_0 - c_y)Z_c}{f_y}
+\end{aligned}
+$$
+
 Because the vision sensor moves along with the basket, its local camera coordinates must be translated into the global world frame before another script can use them consistently. The script pulls the camera's world transformation matrix $T_{\text{world,cam}} = [R_{\text{world,cam}} \mid \mathbf{t}_{\text{world,cam}}]$ and rotates and shifts the camera-frame vector $\mathbf{p}_c = [X_c,\; Y_c,\; Z_c]^T$ into world coordinates:
 
-World-to-Robot-Base Frame Transform (Robot Controller)
-Inside the Franka controller loop, the script fetches the latest world-frame ball position $\mathbf{p}_w$ via getWorldPos() and converts it into the robot base's local coordinate frame. It does this by taking the inverse of the robot base's world matrix, $T_{\text{world,base}}^{-1}$, so that all distance and workspace checks are measured directly relative to where the Franka is mounted:
+$$
+p_w = 
+\begin{bmatrix}
+ X_w \\
+ Y_w \\
+ Z_w
+\end{bmatrix}
+\=
+R_{world,cam}
+\begin{bmatrix}
+ X_c \\
+ Y_c \\
+ Z_c
+ \end{bmatrix}
+ \+ t_{world,cam}
+$$
 
-Cartesian Position Error & Stopping Check (Robot Controller)
-Next, the controller checks where the basket currently is in the base frame ($\mathbf{p}_{\text{tip}}$) and subtracts it from the ball's base-frame position to find the error vector and overall distance $d$. Before taking a step, it checks whether the ball is already close enough to count as caught ($d \le 2r$) or has dropped near the floor ($Z_w \le 0.1\text{ m}$), breaking out of the loop if either stop condition is met:$$e_x = X_b - x_{\text{tip}}, \quad e_y = Y_b - y_{\text{tip}}, \quad e_z = Z_b - z_{\text{tip}}$$
+Inside the Franka controller loop, the script fetches the latest world-frame ball position $`\mathbf{p}_{\text{w}}`$ via `getWorldPos()` and converts it into the robot base's local coordinate frame. It does this by taking the inverse of the robot base's world matrix, $T_{\text{world,base}}^{-1}$, so that all distance and workspace checks are measured directly relative to where the Franka is mounted:
 
-Bounded Proportional Step & Workspace Clamping (Robot Controller)
-When the distance error $d$ is larger than deadband, the controller multiplies each error component by the proportional gain $k_p$ and clamps each increment to $[-\Delta_{\max}, \Delta_{\max}]$ so a single tick never commands an overly aggressive jump. It then adds that step to the current tip position to get $\mathbf{p}_{\text{next}}$ and scales it radially if its norm exceeds $r_{\max}$ (maxReach), ensuring the target stays inside the Franka's reachable workspace:
+Next, the controller checks where the basket currently is in the base frame ($`\mathbf{p}_{\text{tip}}`$) and subtracts it from the ball's base-frame position to find the error vector and overall distance$`d`$. Before taking a step, it checks whether the ball is already close enough to count as caught ($`d \le 2r`$) or has dropped near the floor ($`Z_w \le 0.1\ \text{m}`$), breaking out of the loop if either stop condition is met:
 
-Inverse Kinematics & Joint Jump Guard (Robot Controller)
-Finally, the controller copies the current joint angles $\mathbf{q}_{\text{curr}}$ into the IK environment, sets $\mathbf{p}_{\text{target}}$ as the desired target pose, and solves for candidate joint angles $\mathbf{q}_{\text{next}}$. Before sending $\mathbf{q}_{\text{next}}$ to the motion generator, it checks that every joint's change stays within maxJointJump ($\Delta q_{\max}$) so task-space motion remains smooth and free of sudden joint flips:$$\max_{i \in \{1,\dots,7\}} \left\vert{} q_{\text{next}, i} - q_{\text{curr}, i} \right\vert{} \le \Delta q_{\max}$$
+```math
+e_x = X_b - x_{\text{tip}}, \quad e_y = Y_b - y_{\text{tip}}, \quad e_z = Z_b - z_{\text{tip}}, \qquad d = \sqrt{e_x^2 + e_y^2 + e_z^2}
+```
+
+When the distance error $d$ is larger than deadband, the controller multiplies each error component by the proportional gain $k_p$ and clamps each increment to $[-\Delta_{\max}, \Delta_{\max}]$ so a single tick never commands an overly aggressive jump. It then adds that step to the current tip position to get $`\mathbf{p}_{\text{next}}`$ and scales it radially if its norm exceeds $`r_{\max}`$ (`maxReach`), ensuring the target stays inside the Franka's reachable workspace:
+
+$$
+\Delta{x} = clamp(k_pe_x, -\Delta_{max}, \Delta_{max}), \quad \Delta{y} = clamp(k_pe_x, -\Delta_{max}, \Delta_{max}), \Delta{z}
+$$
+
+```math
+p_{target} =
+\begin{cases}
+p_{next}\frac{r_{max}}{||p_{next}||_2}, & ||p_{next}||_2 \ge r_{max} \\
+p_{next}, & ||p_{next}||_2 \leq r_{max}
+\end{cases}
+```
+
+Finally, the controller copies the current joint angles $`\mathbf{q}_{\text{curr}}`$ into the IK environment, sets $`\mathbf{p}_{\text{target}}`$ as the desired target pose, and solves for candidate joint angles $`\mathbf{q}_{\text{next}}`$. Before sending $`\mathbf{q}_{\text{next}}`$ to the motion generator, it checks that every joint's change stays within `maxJointJump` ($`\Delta q_{\max}`$) so task-space motion remains smooth and free of sudden joint flips:
+
+```math
+\max_{i \in \{1,\dots,7\}} \left| q_{\text{next},i} - q_{\text{curr},i} \right| \le \Delta q_{\max}
+```
 
 
 ### Proportional Control

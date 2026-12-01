@@ -11,7 +11,8 @@
 **Hoang:**
 - Responsible for 3D-modeling the basket in SolidWorks for the flying ball to be caught and land in.
 - Responsible for connecting the basket to the end effector of Franka robot and configure to basket to follow the robot's orientations, and making the robot not interfering with the robot's motion.
-- Responsible for placing a vision sensor in the basket (tip of Franka arm) in order to track the ball position relative to the basket, a
+- Responsible for placing a vision sensor in the basket (tip of Franka arm, or basket) in order to track down the ball's trajectory and movement.
+- Responsible for collaborating with Krish on the vision sensor at the end effector (tip of Franka arm, or basket) and writing the code that approximately calculate and output the object's x,y and z coordinates on the camera frame and the world frame.
 
 **Krish:**
 - Responsible for orienting the end effector so that the basket is always up-right so the ball can be caught if thrown within the vicinty of the basket

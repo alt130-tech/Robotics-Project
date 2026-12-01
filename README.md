@@ -327,7 +327,7 @@ where x, y, and z define the position of the object in the world frame and the r
 ##### Limitations
 There are some limitations to how far the wrist of the robot will be able to rotate since the basket is a real object that may collide with the rest of the robot arms depending on its path of travel. To work around this, we tried to make the basket as small as possible to avoid having to deal with any of these collision problems with the IK solver. 
 
-### Camera Vision on End Effector
+#### Camera Vision on End Effector
 Putting a vision sensor directly on the basket gives the Franka local, real-time visual feedback from the moving end-effector rather than relying solely on external world-frame coordinates. When the basket moves, its camera moves with it and measures the red target relative to the sensor's current viewpoint and depth buffer, making close-range tracking and interception possible without hardcoding static world targets.
 
 We use direct RGB thresholding with image moments and depth back-projection here instead of heavier learning-based detectors or multi-target filters because a bright red ball against a contrasting background is fast to segment in Lua on every vision callback (sysCall_vision). Paired with depth from sim.getVisionSensorDepth, this gives a direct 3D camera-frame point (Xc, Yc, Zc) with low latency and minimal overhead.
@@ -451,6 +451,8 @@ To combat this, we tried to also modulate the step size and proportional constan
 When coming to test our final design we found it to have about a 65% accuracy rate when it came to perfect catches. In a series of 150 total catches, all with the same parameters, the Franka with the basket attached caught the ball 97 times. This is less accurate than we were pedicting and hoping for. The videos attached show the arm working for 80% of the small number if trials. It also demonstrates in the python output our real time collection of the centroid's changing position and trajectory caluclation compared to where it actually is. The CoppeliaSim output is the camera from within the basket tracking the ball's centroid location and what feeds our proportional control element. Though in separate videos the outputs are occuring at the same time in real life, just in different windows.
 
 https://github.com/user-attachments/assets/f80b8dc3-9462-4731-9d21-c8f7887b827e
+
+
 https://github.com/user-attachments/assets/14f34762-c09c-47bc-96f4-5139443d006e
 
 Then to analyze our proportional control to see if this was a measurable source of error, we generated this plot in CoppeliaSim:
@@ -464,6 +466,9 @@ This plot called to our attention how little time and not super feasible it was 
 Though this was a source of error, we do not believe it was the main source of error in our data. We believe the main source of error came from a miscommunication between platforms Python and CoppeliaSim when it came to tracking and relaying ball positioning and calculated trajectory and then implementing these values in the scene. Witn more time, exloring this source of miscommunication that led to more error than desired in the final end position of both the basket and the ball would be our next step. We might even try to get the Python code and calculations transerred over to CoppeliaSim to avoid this source of error in general.
 
 These changes might result in a more successful end product. Our team would define successful as and accuracy in catching the ball in >75% of launches.
+
+#### Comparison to Nominal Implementation
+The starter design for this was based on imagining a person's arm holding a bucket and moving to catch a ball being thrown towards them. When going through our first iteration of this design, we had a bucket like attachment added to the end effector of the Franka and were not using proportional control. We also had no intention of adding noise to simulate real life. However, upon iterating and looking at current robots that are on the market trying to accomplish similar goals, we decided to make some changes. The first change was switching from the elbow up and bucket configuration to the elbow down and basket configuration. This made it easier to track the ball as it came in and easier to catch. This opened up the path way for proportional control to be implemented. However, without noise, the proportional control would serve little purpose as the trajectory would be predictable and easy to calculate. After implementing these changes the accuracy and catch rate improved from below 50% TO ~65%. Our robotic sysetem began to somewhat match what models already are commercialized. Of course, our model falls behind in that it is only simulated and has little translation to real-world applications, but it's a step in the right direction.
 
 ## Conclusion
 

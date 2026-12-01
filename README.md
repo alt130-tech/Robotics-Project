@@ -196,7 +196,10 @@ $$ h\hat{z} = \vec{x}_0 + \vec{v}_0 t + \frac{\vec{g}}{2} t^2 $$
 
 If this system has a solution (if the ball ever reaches the target height), then we notably take the larger solution (later in time) in order to catch the ball on its descent. Passing this time value back into the parameterization outputs the target catch location in the world frame. 
 
--- RAP209
+*Technical Limitations*
+- Visibility: This method requires both vision sensors to concurrently be able to see the ball for two frames in order to estimate the trajectory. If the ball is not able to be seen early in its flight, the robot arm may not be able to react in time.
+- Catch-Location Errors: Likely due to the centroid-finding being prone to slight error, the predicted catch location of the ball has been observed being off by up to about 0.1m. This is typically not a problem due to other measures being taken, but, theoretically, if the error bumps the prediction outside of the robot's reach, the inverse kinematics will fail entirely.
+
 
 ### Part 2: Catching the Ball and Repeating
 

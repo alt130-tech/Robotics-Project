@@ -288,20 +288,34 @@ $$
 
 Now that we have the z' axis defined, the next step is to find the other two remaining axes to define the orientation of the basket. We know that because all 3 axes are perpendicular to each other, all we need to do is find the cross product of strategically chosen vectors to find the x' and y' axes. If we take the z vector from the world frame and initialize it as
 
-$u = \langle 0, 0, 1 \rangle$,
+$$u \= \langle 0, 0, 1 \rangle$$
 
 then we can take the cross product of this vector and the z' vector from the basket to find a perpendicular vector in the x' direction. We can use this definition of u because the cross product will always return a perpendicular vector as long as two vectors are not parallel, and it is not possible for our z' vector to be parallel because that would mean there is no x or y motion, only z, which is false because we are launching a ball towards the Franka with xy movement. Thus, normalizing the cross product of u and z' will give us our unit x'-vector.
 
-## INSERT CROSS PRODUCT EQUATION HERE FOR UxZ
-## INSERT NORMALIZATION EQUATION HERE FOR X' vector
+$$
+\vec{x} \= \vec{u} \times \vec{\lambda_z}
+$$
+
+$$
+\vec{\lambda_x} \= \frac{\vec{x}}{||\vec{x}||}
+$$
+
 
 Lastly, we need to find the y' axis and all we need to do for this is to find the cross product of z' and x'.
 
-## INSERT CROSS PRODUCT EQUATION FOR Z' x X'
+$$
+\vec{\lambda_y} \= \vec{\lambda_z} \times \vec{\lambda_x}
+$$
 
 We do not need to normalize this vector because the cross product of two unit vectors is also a unit vector. This after this step, we have defined the new set of axes for the basket based on its orientation from the ball. Our x', y', and z' axes are all 3x1 vectors. Combining them with the position of the ball gives us a 3x4 pose matrix that defines the required orientation of the basket to point towards the current position of the ball. 
 
-## INSERT 3X4 POSE MATRIX EQUATION HERE
+$$
+\begin{bmatrix}
+\lambda_{x1} & \lambda_{y1} & \lambda_{z1} & P_{target,x} \\
+\lambda_{x2} & \lambda_{y2} & \lambda_{z2} & P_{target,y} \\
+\lambda_{x3} & \lambda_{y3} & \lambda_{z3} & P_{target,z}
+\end{bmatrix}
+$$
 
 Lastly, to be able to use this 3x4 pose matrix, we need to turn it into a form that is easily read by coppeliasim. The way that the IK solver has been developed to update is pose is through the sim.setObjectPose() command, where the argument of the function is a 1D array of 7 values:
 

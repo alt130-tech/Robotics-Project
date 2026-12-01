@@ -235,7 +235,7 @@ flowchart TB
 | Tube outer diameter | [30 mm] (matches the Franka flange/end-effector) |
 | Hexagon width (flat-to-flat) | [85 mm] |
 | Basket depth | [24 mm] |
-| Wall thickness | [4.25 mm mm] |
+| Wall thickness | [4.25 mm] |
 
 *Physics Setup*
 

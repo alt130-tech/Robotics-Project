@@ -350,9 +350,9 @@ In each vision callback, the script loops through every pixel in the unpacked RG
 
 $$
 \begin{aligned}
-R &\geq \text{RED\_MIN} \\
-G &\leq \text{GREEN\_MAX} \\
-B &\leq \text{BLUE\_MAX}
+R &\geq R_{\min} \\
+G &\leq G_{\max} \\
+B &\leq B_{\max}
 \end{aligned}
 $$
 

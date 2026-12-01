@@ -339,6 +339,10 @@ This also extends beyond standard robotics class exercises where object coordina
 RGB Color Segmentation (Vision Sensor)
 In each vision callback, the script loops through every pixel in the unpacked RGB image buffer to find regions that match the target red ball. For a pixel at column $x$ and row $y$, the script computes its 1-based position in the flat array as $\text{idx} = (y \cdot W + x) \cdot 3 + 1$ and checks whether the red channel is bright enough while green and blue stay low:
 
+$$R \ge \text{RED\_MIN}, \quad G \le \text{GREEN\_MAX}, \quad B \le \text{BLUE\_MAX}$$
+
+
+
 ### Proportional Control
 Incorporating a closed-loop proportional controller allows the Franka arm to react smoothly and continuously as new position estimates arrive, rather than committing to a single static target and hoping the ball lands there. Because a thrown ball's observed position can shift slightly across frames due to perception noise or early flight estimates, updating a bounded step each cycle helps the basket steer toward the ball without large amounts of jerk.
 
